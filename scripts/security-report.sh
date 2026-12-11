@@ -36,8 +36,8 @@ out ""
 
 out "### SonarQube Cloud (SAST)"
 if [[ -n "${SONAR_TOKEN:-}" ]]; then
-  gate=$(curl -sSf -u "$SONAR_TOKEN:" "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$SONAR_KEY" | jq -r '.projectStatus.status // "unknown"')
-  m=$(curl -sSf -u "$SONAR_TOKEN:" "https://sonarcloud.io/api/measures/component?component=$SONAR_KEY&metricKeys=vulnerabilities,security_hotspots,bugs,code_smells,coverage,duplicated_lines_density")
+  gate=$(curl -sSf -H "Authorization: Bearer $SONAR_TOKEN" "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$SONAR_KEY" | jq -r '.projectStatus.status // "unknown"')
+  m=$(curl -sSf -H "Authorization: Bearer $SONAR_TOKEN" "https://sonarcloud.io/api/measures/component?component=$SONAR_KEY&metricKeys=vulnerabilities,security_hotspots,bugs,code_smells,coverage,duplicated_lines_density")
   out "Quality gate on main: **$gate**"
   out ""
   out "| Measure | Value |"
