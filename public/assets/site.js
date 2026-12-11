@@ -1,0 +1,77 @@
+(function () {
+  // Slider
+  document.querySelectorAll('[data-slider]').forEach(function (s) {
+    var imgs = s.querySelectorAll('img'), dots = s.querySelectorAll('.sdots button'), cnt = s.querySelector('.scount'), i = 0, x0 = null;
+    function go(n) {
+      i = (n + imgs.length) % imgs.length;
+      imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); if (k === i && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
+      dots.forEach(function (d, k) { if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      if (cnt) cnt.textContent = (i + 1) + ' / ' + imgs.length;
+    }
+    var p = s.querySelector('.prev'), n = s.querySelector('.next');
+    if (p) p.onclick = function () { go(i - 1); };
+    if (n) n.onclick = function () { go(i + 1); };
+    dots.forEach(function (d, k) { d.onclick = function () { go(k); }; });
+    s.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    s.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  });
+  // Category filter + search on home
+  var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]'), q = document.getElementById('q'), cur = 'all';
+  function apply() {
+    var term = q ? q.value.trim().toLowerCase() : '', shown = 0;
+    cards.forEach(function (c) { var ok = (cur === 'all' || c.dataset.cat === cur) && (!term || c.textContent.toLowerCase().indexOf(term) > -1); c.hidden = !ok; if (ok) shown++; });
+    var e = document.getElementById('empty'); if (e) e.hidden = shown > 0;
+  }
+  chips.forEach(function (b) { b.onclick = function () { cur = b.dataset.filter; chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); apply(); var t = document.getElementById('places'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); }; });
+  var form = document.getElementById('searchform');
+  if (form) form.onsubmit = function (e) { e.preventDefault(); apply(); var t = document.getElementById('places'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); };
+  if (q) q.oninput = apply;
+  // Route tabs
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+      document.querySelectorAll('[data-route]').forEach(function (r) { r.hidden = r.dataset.route !== b.dataset.tab; });
+    };
+  });
+  // Big map
+  var D = window.MAP_DATA, el = document.getElementById('map');
+  if (!D || !el || !window.L) return;
+  var L = window.L, map = L.map(el, { scrollWheelZoom: false }).setView([18.775, 98.96], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
+  L.polygon(D.area, { color: '#2f8f57', weight: 2, dashArray: '6 6', fillColor: '#6cc08a', fillOpacity: .12 }).bindTooltip(D.areaLabel, { sticky: true }).addTo(map);
+  function pin(bg, txt) { return L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32], html: '<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:' + bg + ';box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fdfcf7"></div><div style="position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;color:#fdfcf7;font:600 12px system-ui">' + txt + '</div>' }); }
+  var layer = L.layerGroup().addTo(map), card = document.getElementById('mcard'), route = null, marks = {};
+  function show(p) {
+    card.querySelector('.mimg img').src = p.img; card.querySelector('.mimg img').alt = p.name;
+    card.querySelector('.tag').textContent = p.cat; card.querySelector('b').textContent = p.name;
+    card.querySelector('.card-text').textContent = p.short; card.querySelector('a').href = p.url;
+    card.querySelector('[data-zoom]').onclick = function () { map.setView(p.ll, 16); };
+    card.classList.add('on');
+    Object.keys(marks).forEach(function (k) { marks[k].setIcon(pin(k === p.id ? '#154026' : '#2f8f57', '•')); });
+  }
+  card.querySelector('.x').onclick = function () { card.classList.remove('on'); };
+  function draw(cat) {
+    layer.clearLayers(); marks = {}; var b = [];
+    if (cat === 'all' || cat === 'lm') D.landmarks.forEach(function (l, i) {
+      L.marker(l.ll, { icon: pin('#1f2a22', String.fromCharCode(65 + i)) }).bindTooltip(l.name, { direction: 'top', offset: [0, -30] }).bindPopup('<b>' + l.name + '</b><br>' + l.info).addTo(layer); b.push(l.ll);
+    });
+    D.places.forEach(function (p) {
+      if (cat !== 'all' && p.catId !== cat) return;
+      var m = L.marker(p.ll, { icon: pin('#2f8f57', '•'), riseOnHover: true }).addTo(layer);
+      m.on('mouseover', function () { show(p); }); m.on('click', function () { show(p); }); marks[p.id] = m; b.push(p.ll);
+    });
+    if (b.length) map.fitBounds(b.concat(D.area), { padding: [30, 30] });
+  }
+  draw('all');
+  document.querySelectorAll('[data-mapcat]').forEach(function (btn) {
+    btn.onclick = function () { document.querySelectorAll('[data-mapcat]').forEach(function (x) { x.setAttribute('aria-pressed', x === btn); }); card.classList.remove('on'); draw(btn.dataset.mapcat); };
+  });
+  document.querySelectorAll('[data-focus]').forEach(function (btn) {
+    btn.onclick = function () {
+      var l = D.landmarks[+btn.dataset.focus]; map.fitBounds([l.ll, D.center], { padding: [60, 60] });
+      if (route) route.remove(); route = L.polyline([l.ll, D.center], { color: '#1d5a35', weight: 3, dashArray: '2 8' }).addTo(map);
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+    };
+  });
+})();
