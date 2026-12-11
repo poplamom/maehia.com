@@ -4,7 +4,8 @@
 //   data/last-verified.json   one entry per page path (same date for all 5 languages):
 //     "/royal-park-rajapruek/": { "group": "1", "verified": "2026-12-14", "note": "" }
 //   "verified" is the date the owner last checked the page against the real place.
-//   Leave it null until then: the page gets [ต้องยืนยัน] instead of a date.
+//   Leave it null until then: the page shows no line at all. [ต้องยืนยัน] never goes on a
+//   page in public/ (it is for drafts only; npm test fails if main-bound pages contain it).
 //
 // Usage:
 //   node scripts/last-verified.mjs            check that every page matches the data file (CI)
@@ -55,16 +56,15 @@ const END = "<!-- /last-verified -->";
 const BLOCK = /<!-- last-verified -->[\s\S]*?<!-- \/last-verified -->/;
 const FOOTER = '<footer class="ftr"';
 
-export function block(lang, verified, showPending = false) {
-  const value = verified ? formatDate(verified, lang) : MARKER;
-  const hidden = verified || showPending ? "" : " hidden";
-  return `${START}<div class="wrap last-verified" data-last-verified="${verified ?? ""}"${hidden}>${LABEL[lang]}${SEP[lang]}${value}</div>${END}`;
+export function block(lang, verified) {
+  if (!verified) return START + END;
+  return `${START}<div class="wrap last-verified" data-last-verified="${verified}">${LABEL[lang]}${SEP[lang]}${formatDate(verified, lang)}</div>${END}`;
 }
 
 // Returns the page with the block in place (before the footer) and, when verified is
 // newer, dateModified and the visible "Updated" date moved up to it.
-export function apply(html, lang, verified, showPending = false) {
-  const b = block(lang, verified, showPending);
+export function apply(html, lang, verified) {
+  const b = block(lang, verified);
   let out = BLOCK.test(html) ? html.replace(BLOCK, () => b) : html.replace(FOOTER, () => b + FOOTER);
   if (!out.includes(b)) throw new Error("no footer to put the last-verified line before");
   const mod = out.match(/"dateModified":"(\d{4}-\d{2}-\d{2})"/);
@@ -110,7 +110,7 @@ export function run({ write = false, root = ROOT, data = loadData() } = {}) {
     if (!entry) { problems.push(`${key}: missing from data/last-verified.json`); continue; }
     seen.add(key);
     const html = readFileSync(file, "utf8");
-    const next = apply(html, lang, entry.verified, data.showPending);
+    const next = apply(html, lang, entry.verified);
     if (next !== html) {
       if (write) writeFileSync(file, next);
       else problems.push(`${relative(root, file)}: out of date, run node scripts/last-verified.mjs --write`);
@@ -134,7 +134,7 @@ function checklist(data, csv) {
   for (const [g, name] of Object.entries(data.groups)) {
     const rs = rows.filter((r) => r.group === g);
     md += `\n## ${g}. ${name} (${rs.length} หน้า)\n\n| | หน้า | กม. จากราชพฤกษ์ | ตรวจล่าสุด |\n|---|---|---|---|\n`;
-    for (const r of rs) md += `| ${r.verified ? "✅" : "⬜"} | [${r.title}](https://maehia.com${r.key}) \`${r.key}\` | ${r.km ?? "–"} | ${r.verified ?? MARKER} |\n`;
+    for (const r of rs) md += `| ${r.verified ? "✅" : "⬜"} | [${r.title}](https://maehia.com${r.key}) \`${r.key}\` | ${r.km ?? "–"} | ${r.verified ?? "ยังไม่ได้ตรวจ"} |\n`;
   }
   return md;
 }
