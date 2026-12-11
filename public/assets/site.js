@@ -35,7 +35,7 @@
     };
   });
   // Big map
-  var D = window.MAP_DATA, el = document.getElementById('map');
+  var md = document.getElementById('map-data'), D = window.MAP_DATA || (md && JSON.parse(md.textContent)), el = document.getElementById('map');
   if (!D || !el || !window.L) return;
   var L = window.L, map = L.map(el, { scrollWheelZoom: false }).setView([18.775, 98.96], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);

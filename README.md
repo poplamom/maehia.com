@@ -14,7 +14,7 @@ This repository was rebuilt on 11 Dec 2026 from the live site (Worker version `f
 | `public/credits/` | `/credits/` |
 | `public/404.html` | 404 page for every path |
 | `public/robots.txt`, `sitemap.xml`, `favicon.svg` | root files |
-| `public/_headers` | cache and security headers |
+| `public/_headers` | cache and security headers (CSP, HSTS, etc.; the Worker's own responses use `SECURITY_HEADERS` in `src/worker.js`) |
 | `src/worker.js` | routing: Thai root mapping, `/` language redirect, trailing-slash and `/th/` redirects, Google verification file |
 
 The pages are plain HTML. There is no build step, so edit the files in `public/` directly.
@@ -57,3 +57,7 @@ DAST runs outside this repository: Aikido scans https://maehia.com on a schedule
 1. Fast: Cloudflare dashboard > Workers & Pages > `maehia` > Deployments, pick the last good version and choose Rollback (or `npx wrangler rollback`). This does not wait for CI.
 2. Then open a PR that `git revert`s the bad change, so `main` matches what is live again.
 3. Check: `scripts/smoke.sh https://maehia.com`.
+
+## Content Security Policy
+
+The site loads nothing third-party except map tiles (`*.tile.openstreetmap.org`), the OpenStreetMap embed iframe and photos from `dmc.tatdataapi.io`. Fonts (`/assets/fonts/`) and Leaflet (`/assets/vendor/`) are self-hosted, and there are no inline scripts: map data is a `<script type="application/json" id="map-data">` block read by `site.js`. If you add a new external host or an inline script, update the CSP in both `public/_headers` and `src/worker.js`, or the browser will block it.

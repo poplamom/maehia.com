@@ -31,6 +31,16 @@ jobs:
           else
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.token.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tests with coverage (lcov for Sonar)
+        if: steps.token.outputs.present == 'true'
+        run: |
+          npm ci
+          node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info
       - name: SonarQube Cloud scan
         if: steps.token.outputs.present == 'true'
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1

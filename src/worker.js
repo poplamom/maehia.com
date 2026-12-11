@@ -6,6 +6,22 @@ const VERIFY = {
   "/google14b366cfc7e9571d.html": "google-site-verification: google14b366cfc7e9571d.html",
 };
 
+// Same security headers as public/_headers, for responses the Worker builds itself.
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
+  "img-src 'self' data: https://dmc.tatdataapi.io https://*.tile.openstreetmap.org; frame-src https://www.openstreetmap.org; " +
+  "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
+export const SECURITY_HEADERS = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "content-security-policy": CSP,
+  "x-frame-options": "DENY",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  "cross-origin-opener-policy": "same-origin",
+};
+const secure = (headers) => ({ ...SECURITY_HEADERS, ...headers });
+
 const PASS = ["/en/", "/zh/", "/ja/", "/ru/", "/assets/", "/img/", "/credits/"];
 
 const isFile = (p) => /\.[a-z0-9]+$/i.test(p);
@@ -38,7 +54,7 @@ export default {
 
     if (VERIFY[path]) {
       return new Response(VERIFY[path], {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
+        headers: secure({ "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }),
       });
     }
 
@@ -47,18 +63,18 @@ export default {
       if (url.searchParams.get("lang") === "th") {
         return new Response(null, {
           status: 302,
-          headers: {
+          headers: secure({
             location: "/",
-            "set-cookie": "lang=th; Path=/; Max-Age=31536000; SameSite=Lax",
+            "set-cookie": "lang=th; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly",
             "cache-control": "no-store",
-          },
+          }),
         });
       }
       // Visitors who have not chosen Thai and do not prefer it go to /en/.
       if (!hasThaiCookie(request) && !prefersThai(request) && !isCrawler(request)) {
         return new Response(null, {
           status: 302,
-          headers: { location: "/en/", "cache-control": "no-store", vary: "Accept-Language" },
+          headers: secure({ location: "/en/", "cache-control": "no-store", vary: "Accept-Language" }),
         });
       }
     }
@@ -67,7 +83,7 @@ export default {
     if (r.redirect) {
       return new Response(null, {
         status: 301,
-        headers: { location: url.origin + r.redirect.replace(/\/{2,}/g, "/") + url.search },
+        headers: secure({ location: url.origin + r.redirect.replace(/\/{2,}/g, "/") + url.search }),
       });
     }
     if (r.asset === path) return env.ASSETS.fetch(request);
