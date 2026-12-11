@@ -16,12 +16,12 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 token=""; token_at=0
 get_token() {
   local now; now=$(date +%s)
-  if [ -z "$token" ] || [ $((now - token_at)) -gt 3000 ]; then
+  if [[ -z "$token" ]] || [[ $((now - token_at)) -gt 3000 ]]; then
     token=$(curl -sSf -X POST "$AIKIDO_URL/api/oauth/token" \
       -u "$AIKIDO_CLIENT_ID:$AIKIDO_CLIENT_SECRET" \
       -H 'Content-Type: application/json' \
       -d '{"grant_type":"client_credentials"}' | jq -r '.access_token')
-    [ -n "$token" ] && [ "$token" != null ] || { echo "::error::Aikido token request failed"; exit 2; }
+    [[ -n "$token" ]] && [[ "$token" != null ]] || { echo "::error::Aikido token request failed"; exit 2; }
     token_at=$now
   fi
 }
@@ -31,9 +31,9 @@ last_scanned() {
   local page=0 out
   while :; do
     out=$(api "$API/domains?page=$page&per_page=100")
-    [ "$(jq 'length' <<<"$out")" -gt 0 ] || { echo 0; return; }
+    [[ "$(jq 'length' <<<"$out")" -gt 0 ]] || { echo 0; return; }
     local v; v=$(jq -r --argjson id "$AIKIDO_DOMAIN_ID" '.[] | select(.id == $id) | (.last_scanned_at // 0)' <<<"$out")
-    [ -n "$v" ] && { echo "$v"; return; }
+    [[ -n "$v" ]] && { echo "$v"; return; }
     page=$((page + 1))
   done
 }
@@ -47,8 +47,8 @@ api -X POST "$API/domains/scan" -H 'Content-Type: application/json' \
 while :; do
   get_token
   ts=$(last_scanned)
-  if [ "${ts%.*}" -ge "$start" ] 2>/dev/null; then echo "Scan finished at $ts"; break; fi
-  if [ $(( $(date +%s) - start )) -ge "$TIMEOUT_SECONDS" ]; then
+  if [[ "${ts%.*}" =~ ^[0-9]+$ ]] && (( ${ts%.*} >= start )); then echo "Scan finished at $ts"; break; fi
+  if [[ $(( $(date +%s) - start )) -ge "$TIMEOUT_SECONDS" ]]; then
     echo "::error::Aikido scan did not finish within ${TIMEOUT_SECONDS}s"
     echo "### Aikido DAST: timed out after ${TIMEOUT_SECONDS}s" >>"$SUMMARY"; exit 2
   fi
@@ -60,11 +60,11 @@ issues=$(api "$API/issues/export?format=json&per_page=5000&filter_status=open&fi
 count=$(jq 'length' <<<"$issues")
 {
   echo "### Aikido DAST ($SEVERITIES)"
-  if [ "$count" -eq 0 ]; then
+  if [[ "$count" -eq 0 ]]; then
     echo "No open issues at these severities."
   else
     echo "| Severity | Rule | Domain |"; echo "| --- | --- | --- |"
     jq -r '.[] | "| \(.severity) | \(.rule) | \(.domain_name) |"' <<<"$issues"
   fi
 } | tee -a "$SUMMARY"
-[ "$count" -eq 0 ] || { echo "::error::Aikido found $count open $SEVERITIES issue(s)"; exit 1; }
+[[ "$count" -eq 0 ]] || { echo "::error::Aikido found $count open $SEVERITIES issue(s)"; exit 1; }
