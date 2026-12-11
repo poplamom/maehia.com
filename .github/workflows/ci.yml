@@ -61,9 +61,32 @@ jobs:
           echo "${OSV_SHA256}  osv-scanner" | sha256sum -c -
           chmod +x osv-scanner
       - name: osv-scanner (package-lock.json)
-        run: ./osv-scanner scan source --lockfile package-lock.json
+        run: |
+          rc=0
+          ./osv-scanner scan source --lockfile package-lock.json --format markdown --output-file osv.md || rc=$?
+          {
+            echo "## SCA: osv-scanner"
+            echo
+            case "$rc" in
+              0) echo "No known vulnerabilities in \`package-lock.json\`." ;;
+              1) cat osv.md ;;
+              *) echo "osv-scanner failed (exit ${rc}); see the job log." ;;
+            esac
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
       - name: npm audit (high and above)
-        run: npm audit --audit-level=high
+        if: ${{ !cancelled() }}
+        run: |
+          npm audit --json > audit.json || true
+          jq -r '"## SCA: npm audit", "",
+            "| Critical | High | Moderate | Low | Info |", "|---|---|---|---|---|",
+            (.metadata.vulnerabilities | "| \(.critical) | \(.high) | \(.moderate) | \(.low) | \(.info) |"), "",
+            (if (.vulnerabilities | length) > 0 then
+              "| Package | Severity | Via |", "|---|---|---|",
+              (.vulnerabilities[] | "| \(.name) | \(.severity) | \([.via[] | if type == "object" then .title else . end] | join(", ")) |")
+            else empty end)' audit.json >> "$GITHUB_STEP_SUMMARY"
+          npm audit --audit-level=high
 
   secrets:
     name: secrets
@@ -84,7 +107,25 @@ jobs:
           echo "${GITLEAKS_SHA256}  ${f}" | sha256sum -c -
           tar xzf "${f}" gitleaks
       - name: gitleaks (full git history)
-        run: ./gitleaks git --redact --exit-code 1 -v .
+        run: |
+          rc=0
+          ./gitleaks git --redact --exit-code 1 --report-format json --report-path gitleaks.json . || rc=$?
+          commits=$(git rev-list --count HEAD)
+          {
+            echo "## Secrets: gitleaks"
+            echo
+            n=$(jq 'length' gitleaks.json 2>/dev/null || echo 0)
+            if [ "$n" -eq 0 ]; then
+              echo "No secrets found in ${commits} commits."
+            else
+              echo "**${n} finding(s)** in ${commits} commits (values redacted):"
+              echo
+              echo "| Rule | File | Line | Commit | Author |"
+              echo "|---|---|---|---|---|"
+              jq -r '.[] | "| \(.RuleID) | `\(.File)` | \(.StartLine) | \(.Commit[0:8]) | \(.Author) |"' gitleaks.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
 
   zizmor:
     name: zizmor
