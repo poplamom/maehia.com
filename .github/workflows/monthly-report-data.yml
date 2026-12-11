@@ -1,0 +1,48 @@
+name: monthly-report-data
+
+# Data for the monthly search report: last month's Search Console numbers
+# and the list of pages with [ต้องยืนยัน] or an old/missing check date.
+# Saved as the run's artifact "monthly-report-data".
+on:
+  schedule:
+    - cron: "0 1 1 * *" # 1st of the month, 08:00 Asia/Bangkok
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "Month to pull (YYYY-MM). Empty = last month."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    name: monthly-report-data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Search Console
+        env:
+          GSC_SERVICE_ACCOUNT_KEY: ${{ secrets.GSC_SERVICE_ACCOUNT_KEY }}
+          MONTH: ${{ inputs.month }}
+        run: |
+          mkdir -p out
+          if [ -n "$MONTH" ]; then
+            node scripts/gsc-monthly.mjs --month "$MONTH" --out out/gsc.json
+          else
+            node scripts/gsc-monthly.mjs --out out/gsc.json
+          fi
+      - name: Content freshness
+        run: node scripts/content-freshness.mjs --json > out/freshness.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: monthly-report-data
+          path: out/
+          retention-days: 90
