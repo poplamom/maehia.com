@@ -48,7 +48,7 @@ Every pull request and every push to `main` runs:
 
 Tool versions for osv-scanner and gitleaks are pinned with SHA-256 checksums in `ci.yml`; bump both together. Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and for the pinned actions. Actions are pinned by commit SHA; let Dependabot bump them.
 
-DAST runs outside this repository: Aikido scans https://maehia.com on a schedule.
+DAST: Aikido scans https://maehia.com weekly on its own schedule, and the `dast` workflow (`.github/workflows/dast.yml`, `scripts/aikido-dast.sh`) starts a scan after every production deploy (once the Cloudflare Workers Builds check on the commit passes), every Monday, and on demand. It fails if Aikido reports open critical or high issues on the domain. It needs the repository secrets `AIKIDO_CLIENT_ID` and `AIKIDO_CLIENT_SECRET` (an Aikido REST API client with scopes `domains:read`, `domains:write`, `issues:read`); without them it skips with a warning. It runs after merge, not on PRs, because production is the only deployed environment.
 
 `main` should be protected by a ruleset that requires a pull request and the `test`, `sca`, `secrets`, `zizmor` and `sonarqube` checks, and blocks force pushes and deletion.
 

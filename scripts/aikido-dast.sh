@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Start an Aikido DAST scan of one domain, wait for it to finish, and fail
+# if open issues at the given severities remain on that domain.
+# Env: AIKIDO_CLIENT_ID, AIKIDO_CLIENT_SECRET (secrets), AIKIDO_DOMAIN_ID,
+#      AIKIDO_URL (default EU app), SEVERITIES (default critical,high),
+#      TIMEOUT_SECONDS (default 3000), GITHUB_STEP_SUMMARY (optional).
+set -euo pipefail
+
+: "${AIKIDO_CLIENT_ID:?}" "${AIKIDO_CLIENT_SECRET:?}" "${AIKIDO_DOMAIN_ID:?}"
+AIKIDO_URL="${AIKIDO_URL:-https://app.aikido.dev}"
+API="$AIKIDO_URL/api/public/v1"
+SEVERITIES="${SEVERITIES:-critical,high}"
+TIMEOUT_SECONDS="${TIMEOUT_SECONDS:-3000}"
+SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+token=""; token_at=0
+get_token() {
+  local now; now=$(date +%s)
+  if [ -z "$token" ] || [ $((now - token_at)) -gt 3000 ]; then
+    token=$(curl -sSf -X POST "$AIKIDO_URL/api/oauth/token" \
+      -u "$AIKIDO_CLIENT_ID:$AIKIDO_CLIENT_SECRET" \
+      -H 'Content-Type: application/json' \
+      -d '{"grant_type":"client_credentials"}' | jq -r '.access_token')
+    [ -n "$token" ] && [ "$token" != null ] || { echo "::error::Aikido token request failed"; exit 2; }
+    token_at=$now
+  fi
+}
+api() { get_token; curl -sSf -H "Authorization: Bearer $token" -H 'Accept: application/json' "$@"; }
+
+last_scanned() {
+  local page=0 out
+  while :; do
+    out=$(api "$API/domains?page=$page&per_page=100")
+    [ "$(jq 'length' <<<"$out")" -gt 0 ] || { echo 0; return; }
+    local v; v=$(jq -r --argjson id "$AIKIDO_DOMAIN_ID" '.[] | select(.id == $id) | (.last_scanned_at // 0)' <<<"$out")
+    [ -n "$v" ] && { echo "$v"; return; }
+    page=$((page + 1))
+  done
+}
+
+get_token # cache the token in this shell; $(api ...) subshells reuse it
+start=$(date +%s)
+echo "Starting Aikido scan of domain $AIKIDO_DOMAIN_ID"
+api -X POST "$API/domains/scan" -H 'Content-Type: application/json' \
+  -d "{\"domain_id\": $AIKIDO_DOMAIN_ID}" >/dev/null
+
+while :; do
+  get_token
+  ts=$(last_scanned)
+  if [ "${ts%.*}" -ge "$start" ] 2>/dev/null; then echo "Scan finished at $ts"; break; fi
+  if [ $(( $(date +%s) - start )) -ge "$TIMEOUT_SECONDS" ]; then
+    echo "::error::Aikido scan did not finish within ${TIMEOUT_SECONDS}s"
+    echo "### Aikido DAST: timed out after ${TIMEOUT_SECONDS}s" >>"$SUMMARY"; exit 2
+  fi
+  sleep 30
+done
+
+get_token
+issues=$(api "$API/issues/export?format=json&per_page=5000&filter_status=open&filter_domain_id=$AIKIDO_DOMAIN_ID&filter_severities=$SEVERITIES")
+count=$(jq 'length' <<<"$issues")
+{
+  echo "### Aikido DAST ($SEVERITIES)"
+  if [ "$count" -eq 0 ]; then
+    echo "No open issues at these severities."
+  else
+    echo "| Severity | Rule | Domain |"; echo "| --- | --- | --- |"
+    jq -r '.[] | "| \(.severity) | \(.rule) | \(.domain_name) |"' <<<"$issues"
+  fi
+} | tee -a "$SUMMARY"
+[ "$count" -eq 0 ] || { echo "::error::Aikido found $count open $SEVERITIES issue(s)"; exit 1; }
