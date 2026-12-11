@@ -1,0 +1,72 @@
+name: dast
+
+# Runs after each production deploy (push to main, once the Cloudflare
+# Workers Builds check passes), weekly, and on demand. Production is the only
+# deployed environment, so this checks the live site rather than gating PRs.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1" # Mondays 09:00 Asia/Bangkok
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast
+  cancel-in-progress: false
+
+jobs:
+  aikido:
+    name: aikido-dast
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Check Aikido credentials
+        id: creds
+        env:
+          AIKIDO_CLIENT_ID: ${{ secrets.AIKIDO_CLIENT_ID }}
+          AIKIDO_CLIENT_SECRET: ${{ secrets.AIKIDO_CLIENT_SECRET }}
+        run: |
+          if [ -z "$AIKIDO_CLIENT_ID" ] || [ -z "$AIKIDO_CLIENT_SECRET" ]; then
+            echo "::warning::AIKIDO_CLIENT_ID / AIKIDO_CLIENT_SECRET not set; skipping Aikido DAST."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for Cloudflare deploy of this commit
+        if: steps.creds.outputs.present == 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          for _ in $(seq 1 60); do
+            read -r status conclusion < <(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages")][0] | "\(.status // "none") \(.conclusion // "none")"')
+            echo "Workers Builds: $status $conclusion"
+            if [ "$status" = completed ]; then
+              [ "$conclusion" = success ] || { echo "::error::Cloudflare deploy did not succeed"; exit 1; }
+              sleep 30 # let the new version reach the edge
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for Cloudflare deploy"; exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.present == 'true'
+        with:
+          persist-credentials: false
+      - name: Aikido DAST scan
+        if: steps.creds.outputs.present == 'true'
+        env:
+          AIKIDO_CLIENT_ID: ${{ secrets.AIKIDO_CLIENT_ID }}
+          AIKIDO_CLIENT_SECRET: ${{ secrets.AIKIDO_CLIENT_SECRET }}
+          AIKIDO_DOMAIN_ID: "189505" # https://maehia.com in Aikido
+          SEVERITIES: critical,high
+          TIMEOUT_SECONDS: "3000"
+        run: scripts/aikido-dast.sh
