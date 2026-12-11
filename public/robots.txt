@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /credits/
 
 Sitemap: https://maehia.com/sitemap.xml
