@@ -1,0 +1,3 @@
+# False positives: curl -u "$SONAR_TOKEN:" (env var, not a secret) in a superseded commit on PR #12.
+3a3997d41ae977f48b409eefbfd9657f761ee3d1:scripts/security-report.sh:curl-auth-user:39
+3a3997d41ae977f48b409eefbfd9657f761ee3d1:scripts/security-report.sh:curl-auth-user:40
