@@ -4,9 +4,9 @@
 //   assets-manifest.json    sha256 of every file the Worker serves (public/)
 //   provenance.intoto.json  SLSA v1 provenance statement (unsigned)
 //   SHA256SUMS              digests of the build subjects
-// Run after `npx wrangler deploy --dry-run --outdir dist`.
+// Run after `npx wrangler deploy --dry-run --outdir dist` and
+// `npm sbom --sbom-format cyclonedx --package-lock-only > out/npm-sbom.json`.
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
@@ -23,12 +23,7 @@ function walk(dir) {
 }
 
 // 1. SBOM from the lockfile, plus third-party code that is vendored, not installed by npm.
-const sbom = JSON.parse(
-  execFileSync("npm", ["sbom", "--sbom-format", "cyclonedx", "--package-lock-only"], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  }),
-);
+const sbom = JSON.parse(readFileSync("out/npm-sbom.json", "utf8"));
 const vendored = [
   {
     name: "leaflet",
@@ -78,7 +73,7 @@ writeFileSync(join(OUT, "SHA256SUMS"), subjects.map((s) => `${s.digest.sha256}  
 //    or GitHub Enterprise Cloud for private repos).
 const server = env.GITHUB_SERVER_URL || "https://github.com";
 const repo = env.GITHUB_REPOSITORY || "local/maehia.com";
-const sha = env.GITHUB_SHA || execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const sha = env.GITHUB_SHA || "local";
 const runUrl = env.GITHUB_RUN_ID ? `${server}/${repo}/actions/runs/${env.GITHUB_RUN_ID}/attempts/${env.GITHUB_RUN_ATTEMPT || 1}` : "local";
 const provenance = {
   _type: "https://in-toto.io/Statement/v1",
