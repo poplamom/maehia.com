@@ -45,12 +45,18 @@ Every pull request and every push to `main` runs:
 | `ci` / `secrets` | gitleaks over the full git history |
 | `ci` / `zizmor` | security audit of the GitHub Actions workflows themselves |
 | `sonarqube` | SAST with SonarQube Cloud (skipped with a warning until the `SONAR_TOKEN` secret is set) |
+| `dast` / `aikido-dast-staging` (PRs) | Aikido DAST of the PR's staging Preview before merge; fails on open critical/high issues |
+| `supply-chain` / `sbom-provenance` | CycloneDX SBOM (npm lockfile + vendored Leaflet and fonts) and SLSA v1 provenance, uploaded as the `supply-chain-<sha>` artifact (90 days on `main`) |
 
 Tool versions for osv-scanner and gitleaks are pinned with SHA-256 checksums in `ci.yml`; bump both together. Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and for the pinned actions. Actions are pinned by commit SHA; let Dependabot bump them.
 
-DAST: Aikido scans https://maehia.com weekly on its own schedule, and the `dast` workflow (`.github/workflows/dast.yml`, `scripts/aikido-dast.sh`) starts a scan after every production deploy (once the Cloudflare Workers Builds check on the commit passes), every Monday, and on demand. It fails if Aikido reports open critical or high issues on the domain. It needs the repository secrets `AIKIDO_CLIENT_ID` and `AIKIDO_CLIENT_SECRET` (an Aikido REST API client with scopes `domains:read`, `domains:write`, `issues:read`); without them it skips with a warning. It runs after merge, not on PRs, because production is the only deployed environment.
+DAST (`.github/workflows/dast.yml`, `scripts/aikido-dast.sh`): on a pull request, `aikido-dast-staging` waits for Cloudflare to build the branch as the `staging` Preview, then has Aikido scan https://staging-maehia.pongsak-y.workers.dev (Aikido domain 189573, on demand only) and fails on open critical or high issues. After merge, `aikido-dast` scans https://maehia.com (domain 189505) once the production deploy passes, every Monday, and on demand. Both need the repository secrets `AIKIDO_CLIENT_ID` and `AIKIDO_CLIENT_SECRET` (Aikido REST API client, scopes `domains:read`, `domains:write`, `issues:read`); runs without them (Dependabot PRs) skip with a warning. There is one staging Preview, so scans run one PR at a time and the last branch pushed is what is served.
 
-`main` should be protected by a ruleset that requires a pull request and the `test`, `sca`, `secrets`, `zizmor` and `sonarqube` checks, and blocks force pushes and deletion.
+Supply chain: `scripts/supply-chain.mjs` writes `sbom.cdx.json`, `assets-manifest.json`, `provenance.intoto.json` and `SHA256SUMS`. The provenance is unsigned: GitHub artifact attestations need a public repository or GitHub Enterprise Cloud.
+
+Security report: the `security-report` workflow (Mondays and on demand) puts Aikido open issues, the SonarQube Cloud gate and measures, and the latest result of each workflow on `main` on one summary page.
+
+`main` is protected by the ruleset `protect-main`: pull request required, checks `test`, `sca`, `secrets`, `zizmor`, `sonarqube` and `aikido-dast-staging` required, signed commits required (squash merges on GitHub are signed by GitHub), linear history, no force pushes or deletion.
 
 ## Rollback
 

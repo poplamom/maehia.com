@@ -8,3 +8,4 @@ osv.md
 audit.json
 gitleaks.json
 lcov.info
+out/
