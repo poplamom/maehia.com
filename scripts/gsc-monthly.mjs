@@ -20,6 +20,7 @@ export function previousMonth(now = new Date()) {
 }
 
 function monthRange(ym) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) throw new Error("--month must be YYYY-MM");
   const [y, m] = ym.split("-").map(Number);
   return previousMonth(new Date(Date.UTC(y, m, 1)));
 }
@@ -67,5 +68,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     query(token, range, ["date"]),
   ]);
   writeFileSync(out, JSON.stringify({ site: SITE, ...range, totals: totals[0] ?? null, pages, queries, days }, null, 2));
-  console.log(`Wrote ${out}: ${pages.length} pages, ${queries.length} queries, ${days.length} days with data.`);
+  console.log(`Saved Search Console data for ${range.month}: ${pages.length} pages, ${queries.length} queries, ${days.length} days with data.`);
 }
