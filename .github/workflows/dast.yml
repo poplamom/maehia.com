@@ -1,9 +1,11 @@
 name: dast
 
-# Runs after each production deploy (push to main, once the Cloudflare
-# Workers Builds check passes), weekly, and on demand. Production is the only
-# deployed environment, so this checks the live site rather than gating PRs.
+# aikido-dast-staging: on every PR, after Cloudflare builds the branch as the
+#   shared "staging" Preview (https://staging-maehia.pongsak-y.workers.dev),
+#   scan it before merge. Required check on main.
+# aikido-dast: after each production deploy (push to main), weekly, on demand.
 on:
+  pull_request:
   push:
     branches: [main]
   schedule:
@@ -13,14 +15,76 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: dast
-  cancel-in-progress: false
-
 jobs:
+  aikido-staging:
+    name: aikido-dast-staging
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # One shared staging Preview: scan one PR at a time.
+    concurrency:
+      group: dast-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Check Aikido credentials
+        id: creds
+        env:
+          AIKIDO_CLIENT_ID: ${{ secrets.AIKIDO_CLIENT_ID }}
+          AIKIDO_CLIENT_SECRET: ${{ secrets.AIKIDO_CLIENT_SECRET }}
+        run: |
+          # Dependabot and fork PRs get no secrets: skip with a warning.
+          if [ -z "$AIKIDO_CLIENT_ID" ] || [ -z "$AIKIDO_CLIENT_SECRET" ]; then
+            echo "::warning::Aikido secrets not available to this run; skipping staging DAST."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Wait for Cloudflare staging build of this commit
+        if: steps.creds.outputs.present == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for _ in $(seq 1 60); do
+            read -r status conclusion < <(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages")][0] | "\(.status // "none") \(.conclusion // "none")"')
+            echo "Workers Builds: $status $conclusion"
+            if [ "$status" = completed ]; then
+              [ "$conclusion" = success ] || { echo "::error::Cloudflare staging build did not succeed"; exit 1; }
+              sleep 20
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for Cloudflare staging build"; exit 1
+      - name: Staging is reachable
+        if: steps.creds.outputs.present == 'true'
+        run: curl -sSf -o /dev/null https://staging-maehia.pongsak-y.workers.dev/en/
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.present == 'true'
+        with:
+          persist-credentials: false
+      - name: Aikido DAST scan (staging)
+        if: steps.creds.outputs.present == 'true'
+        env:
+          AIKIDO_CLIENT_ID: ${{ secrets.AIKIDO_CLIENT_ID }}
+          AIKIDO_CLIENT_SECRET: ${{ secrets.AIKIDO_CLIENT_SECRET }}
+          AIKIDO_DOMAIN_ID: "189573" # https://staging-maehia.pongsak-y.workers.dev
+          SEVERITIES: critical,high
+          TIMEOUT_SECONDS: "3000"
+        run: scripts/aikido-dast.sh
+
   aikido:
     name: aikido-dast
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: dast
+      cancel-in-progress: false
     timeout-minutes: 60
     permissions:
       contents: read
