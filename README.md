@@ -41,14 +41,16 @@ Every pull request and every push to `main` runs:
 | Workflow | What it checks |
 |---|---|
 | `ci` / `test` | `npm test`, internal links and sitemap (`scripts/check-links.mjs`), `wrangler deploy --dry-run`, smoke test against `wrangler dev` (`scripts/smoke.sh`) |
+| `ci` / `sca` | dependency vulnerabilities: osv-scanner on `package-lock.json`, `npm audit --audit-level=high` |
+| `ci` / `secrets` | gitleaks over the full git history |
 | `ci` / `zizmor` | security audit of the GitHub Actions workflows themselves |
 | `sonarqube` | SAST with SonarQube Cloud (skipped with a warning until the `SONAR_TOKEN` secret is set) |
 
-Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and for the pinned actions. Actions are pinned by commit SHA; let Dependabot bump them.
+Tool versions for osv-scanner and gitleaks are pinned with SHA-256 checksums in `ci.yml`; bump both together. Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and for the pinned actions. Actions are pinned by commit SHA; let Dependabot bump them.
 
 DAST runs outside this repository: Aikido scans https://maehia.com on a schedule.
 
-`main` should be protected by a ruleset that requires a pull request and the `test`, `zizmor` and `sonarqube` checks, and blocks force pushes and deletion.
+`main` should be protected by a ruleset that requires a pull request and the `test`, `sca`, `secrets`, `zizmor` and `sonarqube` checks, and blocks force pushes and deletion.
 
 ## Rollback
 
