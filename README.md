@@ -32,7 +32,7 @@ npm run deploy   # wrangler deploy to the live site (needs `wrangler login`)
 
 ## Deploying from GitHub
 
-Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Other branches get preview builds (`npx wrangler preview`) that do not touch the live site. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
+Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Every other branch is built as the single shared Preview named `staging` (preview command `npx wrangler preview --name staging`), served at https://staging-maehia.pongsak-y.workers.dev with `X-Robots-Tag: noindex`. It never touches the live site; the last branch pushed wins. `preview_urls: true` in `wrangler.jsonc` turns on that URL (the production workers.dev URL stays off via `workers_dev: false`). Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
 
 ## Checks and security scanning
 
