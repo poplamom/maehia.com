@@ -7,7 +7,7 @@ fail=0
 
 check() { # path expected-status [header-regex...]
   local path="$1" want="$2"; shift 2
-  local out; out="$(curl -s -o /dev/null -D - -H 'Accept-Language: en' "$BASE$path")"
+  local out; out="$(curl -s -o /dev/null -D - -H "Accept-Language: en" "$BASE$path" | tr -d "\r")"
   local got; got="$(printf '%s' "$out" | head -1 | awk '{print $2}')"
   if [[ "$got" != "$want" ]]; then echo "FAIL $path: status $got, want $want"; fail=1; return; fi
   for h in "$@"; do
@@ -16,16 +16,21 @@ check() { # path expected-status [header-regex...]
   echo "ok   $path $got"
 }
 
-SEC=("x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cross-origin")
+SEC=("x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cross-origin"
+     "strict-transport-security: max-age=31536000" "content-security-policy: default-src 'self'"
+     "x-frame-options: DENY" "permissions-policy: " "cross-origin-opener-policy: same-origin")
 
-check /            302 "location: /en/"
+check /            302 "location: /en/" "${SEC[@]}"
+check "/?lang=th"  302 "set-cookie: lang=th;.*Secure; HttpOnly" "${SEC[@]}"
 check /en/         200 "${SEC[@]}"
 check /map/        200 "${SEC[@]}"
-check /th/map/     301 "location: .*/map/"
+check /th/map/     301 "location: .*/map/" "${SEC[@]}"
 check /en          307 "location: /en/"
 check /sitemap.xml 200
 check /robots.txt  200
-check /assets/site.css 200 "${SEC[@]}"
+check /assets/site.css 200 "${SEC[@]}" "cache-control: public, max-age=86400$"
+check /assets/fonts/fonts.css 200 "${SEC[@]}"
+check /en/map/     200 "${SEC[@]}" "cache-control: public, max-age=600$"
 check /no-such-page/ 404
 
 exit $fail
