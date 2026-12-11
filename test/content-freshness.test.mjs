@@ -13,3 +13,8 @@ test("last-verified attribute wins over dateModified, marker is counted", () => 
   assert.deepEqual(inspect(html), { pending: 1, date: "2026-12-01", dateSource: "last-verified" });
   assert.deepEqual(inspect("<p>none</p>"), { pending: 0, date: null, dateSource: null });
 });
+
+test("an empty data-last-verified means not verified, even with a dateModified", () => {
+  const html = '<div data-last-verified="" hidden>[ต้องยืนยัน]</div>{"dateModified":"2026-09-27"}';
+  assert.deepEqual(inspect(html), { pending: 1, date: null, dateSource: null });
+});
