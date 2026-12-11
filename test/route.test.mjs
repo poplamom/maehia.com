@@ -94,3 +94,13 @@ test("HTML pages have no inline styles or inline scripts", () => {
     assert.doesNotMatch(html, /\son[a-z]+\s*=/i, f + " has an inline event handler");
   }
 });
+// Our CSS/JS are cached 24h, so pages must link them with the current content hash, or a
+// deploy can pair new HTML/CSP with a stale cached site.js (Dec 2026: map pins vanished).
+import { stamp } from "../scripts/version-assets.mjs";
+test("pages link CSS/JS with the current content hash (run scripts/version-assets.mjs)", () => {
+  for (const f of htmlFiles("public")) {
+    const html = readFileSync(f, "utf8");
+    assert.equal(stamp(html), html, f + " has a stale or missing ?v= asset hash");
+    assert.doesNotMatch(html, /(href|src)="\/assets\/(site|inline)\.(css|js)"/, f);
+  }
+});
