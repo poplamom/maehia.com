@@ -59,7 +59,9 @@ Security report: the `security-report` workflow (Mondays and on demand) puts Aik
 
 ## Last-verified dates
 
-Every page carries a "last verified" line just above the footer (VISION.md rule 3). The dates live in one file, `data/last-verified.json`, one entry per page path, shared by all 5 languages. `verified` is the date the owner last checked the page against the real place; it stays `null` until then and the page shows `[ต้องยืนยัน]` (hidden while `showPending` is `false`). After changing the file run `node scripts/last-verified.mjs --write`; `npm test` fails if a page does not match. A verified date newer than a page's JSON-LD `dateModified` moves `dateModified` and the visible "Updated" line up to it. `node scripts/last-verified.mjs --list` rebuilds `data/last-verified-checklist.md`, grouped by area for site visits. New pages need an entry in the data file.
+Every verified page carries a "last verified" line just above the footer (VISION.md rule 3). The dates live in one file, `data/last-verified.json`, one entry per page path, shared by all 5 languages. `verified` is the date the owner last checked the page against the real place; it stays `null` until then and the page shows no line. After changing the file run `node scripts/last-verified.mjs --write`; `npm test` fails if a page does not match. A verified date newer than a page's JSON-LD `dateModified` moves `dateModified` and the visible "Updated" line up to it. `node scripts/last-verified.mjs --list` rebuilds `data/last-verified-checklist.md`, grouped by area for site visits. New pages need an entry in the data file.
+
+`[ต้องยืนยัน]` is for drafts only: `npm test` (required check `test`) fails if any file in `public/` contains it, so a PR cannot merge until every one is filled in or the claim is cut.
 
 ## Rollback
 

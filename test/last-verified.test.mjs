@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apply, block, formatDate, pageKey, run } from "../scripts/last-verified.mjs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { apply, block, formatDate, MARKER, pageKey, run } from "../scripts/last-verified.mjs";
 
 test("dates use each language's existing style", () => {
   assert.equal(formatDate("2026-09-27", "th"), "27 กันยายน 2569");
@@ -17,9 +19,8 @@ test("page keys are the same for all languages", () => {
   assert.deepEqual(pageKey("/x/public/credits/index.html", "/x/public"), { lang: "en", key: "/credits/" });
 });
 
-test("unverified pages get a hidden [ต้องยืนยัน] line unless showPending", () => {
-  assert.match(block("en", null), /data-last-verified="" hidden>Last verified: \[ต้องยืนยัน\]</);
-  assert.doesNotMatch(block("en", null, true), /hidden/);
+test("unverified pages get no line and no marker", () => {
+  assert.equal(block("en", null), "<!-- last-verified --><!-- /last-verified -->");
   assert.match(block("th", "2026-12-14"), /data-last-verified="2026-12-14">ตรวจสอบข้อมูลล่าสุด: 14 ธันวาคม 2569</);
 });
 
@@ -35,4 +36,14 @@ test("a newer verified date moves dateModified and the Updated line, never back"
 
 test("every page in public/ matches data/last-verified.json", () => {
   assert.deepEqual(run(), []);
+});
+
+// Project rule (Dec 2026): [ต้องยืนยัน] is for drafts only and must never reach the live
+// site, not even hidden in markup. A PR that still has one fails here and cannot merge:
+// the owner fills in the real value, or the unverified claim is cut.
+test("no page in public/ contains [ต้องยืนยัน]", () => {
+  const root = new URL("../public/", import.meta.url).pathname;
+  const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+  const hits = walk(root).filter((f) => /\.(html|txt|xml|js|json)$/.test(f) && readFileSync(f, "utf8").includes(MARKER));
+  assert.deepEqual(hits.map((f) => f.slice(root.length)), [], "fill in or remove every [ต้องยืนยัน] before merge");
 });
