@@ -57,9 +57,7 @@ Security report: the `security-report` workflow (Mondays and on demand) puts Aik
 
 `main` is protected by the ruleset `protect-main`: pull request required, checks `test`, `sca`, `secrets`, `zizmor`, and `sonarqube` required, signed commits required (squash merges on GitHub are signed by GitHub), linear history, no force pushes or deletion.
 
-## Last-verified dates
-
-Every verified page carries a "last verified" line just above the footer. The dates live in one file, `data/last-verified.json`, one entry per page path, shared by all 5 languages. `verified` is the date the owner last checked the page against the real place; it stays `null` until then and the page shows no line. After changing the file run `node scripts/last-verified.mjs --write`; `npm test` fails if a page does not match. A verified date newer than a page's JSON-LD `dateModified` moves `dateModified` and the visible "Updated" line up to it. `node scripts/last-verified.mjs --list` rebuilds `data/last-verified-checklist.md`, grouped by area for site visits. New pages need an entry in the data file.
+## Draft marker
 
 `[ต้องยืนยัน]` is for drafts only: `npm test` (required check `test`) fails if any file in `public/` contains it, so a PR cannot merge until every one is filled in or the claim is cut.
 
