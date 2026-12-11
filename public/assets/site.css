@@ -110,3 +110,6 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .tbl td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent-d)}
 .pills a{text-decoration:none}
 @media (max-width:760px){.detail{grid-template-columns:1fr;gap:24px}.facts-panel{position:static;order:-1}}
+.lang-hint{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:var(--accent-l);color:var(--accent-dd);font-size:14px;border-bottom:1px solid var(--accent-m)}
+.lang-hint a{color:var(--accent-d);font-weight:600}
+.lang-hint button{border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}

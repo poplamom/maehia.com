@@ -1,4 +1,26 @@
 (function () {
+  // Language suggestion on the Thai homepage (/). No redirect: a dismissible link to the visitor's language.
+  if (document.documentElement.lang === 'th' && location.pathname === '/') {
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    var code = nav.toLowerCase().slice(0, 2), seen = false;
+    try { seen = localStorage.getItem('langHint') === '1'; } catch (e) {}
+    var T = {
+      en: ['This page is in Thai.', 'View in English'],
+      zh: ['此页面为泰语。', '查看中文版'],
+      ja: ['このページはタイ語です。', '日本語で見る'],
+      ru: ['Эта страница на тайском.', 'Открыть на русском']
+    };
+    if (code !== 'th' && !seen) {
+      var lng = T[code] ? code : 'en', bar = document.createElement('div'), a = document.createElement('a'), x = document.createElement('button');
+      bar.className = 'lang-hint'; bar.setAttribute('role', 'note'); bar.lang = lng;
+      bar.appendChild(document.createTextNode(T[lng][0] + ' '));
+      a.href = '/' + lng + '/'; a.hreflang = lng; a.textContent = T[lng][1] + ' →';
+      x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '×';
+      x.onclick = function () { bar.remove(); try { localStorage.setItem('langHint', '1'); } catch (e) {} };
+      bar.appendChild(a); bar.appendChild(x);
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+  }
   // Slider
   document.querySelectorAll('[data-slider]').forEach(function (s) {
     var imgs = s.querySelectorAll('img'), dots = s.querySelectorAll('.sdots button'), cnt = s.querySelector('.scount'), i = 0, x0 = null;
