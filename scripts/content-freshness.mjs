@@ -1,17 +1,14 @@
 #!/usr/bin/env node
-// Lists pages that still need owner work, for the monthly report:
+// Lists pages that may need a fresh look, for the monthly report:
 //   - pages that contain the marker [ต้องยืนยัน]
-//   - pages with no last-verified date, or one older than MAX_AGE_DAYS
-// The date is read only from data-last-verified="YYYY-MM-DD", which scripts/last-verified.mjs
-// writes from data/last-verified.json once the owner has checked the page. A page without it
-// has not been verified (the JSON-LD dateModified does not count).
+//   - pages with no JSON-LD dateModified, or one older than MAX_AGE_DAYS
+// dateModified is when the page content was last updated, not a site-visit verification.
 // [ต้องยืนยัน] should never be on main (npm test blocks it); it is counted here as a safety net.
-// Pages without the attribute at all fall back to the JSON-LD dateModified.
 // Usage: node scripts/content-freshness.mjs [--json] [--today YYYY-MM-DD] [--days 90]
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-const MARKER = "[ต้องยืนยัน]";
+export const MARKER = "[ต้องยืนยัน]";
 
 export function pageUrl(file, root = "public") {
   let p = relative(root, file).split(sep).join("/");
@@ -22,11 +19,11 @@ export function pageUrl(file, root = "public") {
 }
 
 export function inspect(html) {
-  const verified = html.match(/data-last-verified="(\d{4}-\d{2}-\d{2})"/);
+  const modified = html.match(/"dateModified":\s*"(\d{4}-\d{2}-\d{2})/);
   return {
     pending: html.split(MARKER).length - 1,
-    date: verified?.[1] ?? null,
-    dateSource: verified ? "last-verified" : null,
+    date: modified?.[1] ?? null,
+    dateSource: modified ? "dateModified" : null,
   };
 }
 

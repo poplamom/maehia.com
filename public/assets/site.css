@@ -115,4 +115,3 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .lang-hint button{border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
 .pin-drop{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fdfcf7}
 .pin-label{position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;color:#fdfcf7;font:600 12px system-ui}
-.last-verified{margin-top:-24px;margin-bottom:24px;font-size:13px;color:var(--faint)}
