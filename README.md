@@ -32,4 +32,4 @@ npm run deploy   # wrangler deploy to the live site (needs `wrangler login`)
 
 ## Deploying from GitHub
 
-In the Cloudflare dashboard, open Workers & Pages > `maehia` > Settings > Build, connect this repository, and set the deploy command to `npx wrangler deploy`. Every merge to `main` then deploys.
+Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Other branches get preview builds (`npx wrangler preview`) that do not touch the live site. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
