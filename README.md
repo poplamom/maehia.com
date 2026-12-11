@@ -33,3 +33,25 @@ npm run deploy   # wrangler deploy to the live site (needs `wrangler login`)
 ## Deploying from GitHub
 
 Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Other branches get preview builds (`npx wrangler preview`) that do not touch the live site. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
+
+## Checks and security scanning
+
+Every pull request and every push to `main` runs:
+
+| Workflow | What it checks |
+|---|---|
+| `ci` / `test` | `npm test`, internal links and sitemap (`scripts/check-links.mjs`), `wrangler deploy --dry-run`, smoke test against `wrangler dev` (`scripts/smoke.sh`) |
+| `ci` / `zizmor` | security audit of the GitHub Actions workflows themselves |
+| `sonarqube` | SAST with SonarQube Cloud (skipped with a warning until the `SONAR_TOKEN` secret is set) |
+
+Dependabot (`.github/dependabot.yml`) opens weekly grouped updates for npm and for the pinned actions. Actions are pinned by commit SHA; let Dependabot bump them.
+
+DAST runs outside this repository: Aikido scans https://maehia.com on a schedule.
+
+`main` should be protected by a ruleset that requires a pull request and the `test`, `zizmor` and `sonarqube` checks, and blocks force pushes and deletion.
+
+## Rollback
+
+1. Fast: Cloudflare dashboard > Workers & Pages > `maehia` > Deployments, pick the last good version and choose Rollback (or `npx wrangler rollback`). This does not wait for CI.
+2. Then open a PR that `git revert`s the bad change, so `main` matches what is live again.
+3. Check: `scripts/smoke.sh https://maehia.com`.

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Smoke test against a running Worker (default: wrangler dev on :8787).
+# Usage: scripts/smoke.sh [base-url]
+set -euo pipefail
+BASE="${1:-http://localhost:8787}"
+fail=0
+
+check() { # path expected-status [header-regex...]
+  local path="$1" want="$2"; shift 2
+  local out; out="$(curl -s -o /dev/null -D - -H 'Accept-Language: en' "$BASE$path")"
+  local got; got="$(printf '%s' "$out" | head -1 | awk '{print $2}')"
+  if [[ "$got" != "$want" ]]; then echo "FAIL $path: status $got, want $want"; fail=1; return; fi
+  for h in "$@"; do
+    if ! printf '%s' "$out" | grep -qiE "^$h"; then echo "FAIL $path: missing header /$h/"; fail=1; fi
+  done
+  echo "ok   $path $got"
+}
+
+SEC=("x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cross-origin")
+
+check /            302 "location: /en/"
+check /en/         200 "${SEC[@]}"
+check /map/        200 "${SEC[@]}"
+check /th/map/     301 "location: .*/map/"
+check /en          307 "location: /en/"
+check /sitemap.xml 200
+check /robots.txt  200
+check /assets/site.css 200 "${SEC[@]}"
+check /no-such-page/ 404
+
+exit $fail
