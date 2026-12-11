@@ -38,6 +38,8 @@ const assertSecure = (res) => {
 test("security headers include CSP, HSTS and frame protection", () => {
   assert.match(SECURITY_HEADERS["content-security-policy"], /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
   assert.match(SECURITY_HEADERS["content-security-policy"], /frame-ancestors 'none'/);
+  assert.match(SECURITY_HEADERS["content-security-policy"], /style-src 'self';/);
+  assert.doesNotMatch(SECURITY_HEADERS["content-security-policy"], /unsafe-inline|unsafe-eval/);
   assert.match(SECURITY_HEADERS["strict-transport-security"], /max-age=31536000/);
   assert.equal(SECURITY_HEADERS["x-frame-options"], "DENY");
 });
@@ -70,4 +72,25 @@ test("pass-through and Thai asset redirects", async () => {
   assert.equal(await (await get("/en/")).text(), "asset /en/");
   const res = await get("/redir/");
   assert.equal(res.headers.get("location"), "https://maehia.com/target/");
+});
+
+// The CSP has no 'unsafe-inline': public HTML must not carry inline styles or scripts.
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+const htmlFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith(".html") ? [join(dir, e.name)] : []);
+test("public/_headers CSP matches the Worker's CSP", () => {
+  const m = readFileSync("public/_headers", "utf8").match(/Content-Security-Policy: (.+)/);
+  assert.equal(m[1].trim(), SECURITY_HEADERS["content-security-policy"]);
+});
+test("HTML pages have no inline styles or inline scripts", () => {
+  const files = htmlFiles("public");
+  assert.ok(files.length > 300);
+  for (const f of files) {
+    const html = readFileSync(f, "utf8").replace(/<script type="application\/(?:ld\+)?json"[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.doesNotMatch(html, /<[^>]+\sstyle\s*=/i, f + " has a style attribute");
+    assert.doesNotMatch(html, /<style[\s>]/i, f + " has a <style> tag");
+    assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)[^>]*>/i, f + " has an inline script");
+    assert.doesNotMatch(html, /\son[a-z]+\s*=/i, f + " has an inline event handler");
+  }
 });

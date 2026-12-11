@@ -8,7 +8,7 @@ const VERIFY = {
 
 // Same security headers as public/_headers, for responses the Worker builds itself.
 const CSP =
-  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
+  "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; " +
   "img-src 'self' data: https://dmc.tatdataapi.io https://*.tile.openstreetmap.org; frame-src https://www.openstreetmap.org; " +
   "connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
 export const SECURITY_HEADERS = {

@@ -62,7 +62,13 @@
   var L = window.L, map = L.map(el, { scrollWheelZoom: false }).setView([18.775, 98.96], 12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
   L.polygon(D.area, { color: '#2f8f57', weight: 2, dashArray: '6 6', fillColor: '#6cc08a', fillOpacity: .12 }).bindTooltip(D.areaLabel, { sticky: true }).addTo(map);
-  function pin(bg, txt) { return L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32], html: '<div style="width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:' + bg + ';box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fdfcf7"></div><div style="position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;color:#fdfcf7;font:600 12px system-ui">' + txt + '</div>' }); }
+  // Built as DOM nodes (no style="" in HTML) so the CSP can omit 'unsafe-inline'; the colour is set through CSSOM.
+  function pin(bg, txt) {
+    var w = document.createElement('div'), d = document.createElement('div'), t = document.createElement('div');
+    d.className = 'pin-drop'; d.style.background = bg; t.className = 'pin-label'; t.textContent = txt;
+    w.appendChild(d); w.appendChild(t);
+    return L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32], html: w });
+  }
   var layer = L.layerGroup().addTo(map), card = document.getElementById('mcard'), route = null, marks = {};
   function show(p) {
     card.querySelector('.mimg img').src = p.img; card.querySelector('.mimg img').alt = p.name;
