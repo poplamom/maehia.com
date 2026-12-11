@@ -85,7 +85,8 @@
       L.marker(l.ll, { icon: pin('#1f2a22', String.fromCharCode(65 + i)) }).bindTooltip(l.name, { direction: 'top', offset: [0, -30] }).bindPopup('<b>' + l.name + '</b><br>' + l.info).addTo(layer); b.push(l.ll);
     });
     D.places.forEach(function (p) {
-      if (cat !== 'all' && p.catId !== cat) return;
+      // A place shows under its main category and under any extra ones listed in p.also.
+      if (cat !== 'all' && p.catId !== cat && (p.also || []).indexOf(cat) < 0) return;
       var m = L.marker(p.ll, { icon: pin('#2f8f57', '•'), riseOnHover: true }).addTo(layer);
       m.on('mouseover', function () { show(p); }); m.on('click', function () { show(p); }); marks[p.id] = m; b.push(p.ll);
     });
