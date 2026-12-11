@@ -41,20 +41,18 @@ test("security headers include CSP, HSTS and frame protection", () => {
   assert.match(SECURITY_HEADERS["strict-transport-security"], /max-age=31536000/);
   assert.equal(SECURITY_HEADERS["x-frame-options"], "DENY");
 });
-test("/?lang=th sets a Secure HttpOnly cookie", async () => {
+test("/?lang=th permanently redirects to / without a cookie", async () => {
   const res = await get("/?lang=th");
-  assert.equal(res.status, 302);
-  assert.match(res.headers.get("set-cookie"), /lang=th;.*Secure; HttpOnly/);
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get("location"), "https://maehia.com/");
+  assert.equal(res.headers.get("set-cookie"), null);
   assertSecure(res);
 });
-test("/ redirects non-Thai visitors to /en/ with security headers", async () => {
-  const res = await get("/", { "accept-language": "en" });
-  assert.equal(res.headers.get("location"), "/en/");
-  assertSecure(res);
-});
-test("/ serves Thai to crawlers, Thai speakers and the lang cookie", async () => {
-  for (const h of [{ "user-agent": "Googlebot" }, { "accept-language": "th" }, { cookie: "lang=th" }]) {
-    assert.equal(await (await get("/", h)).text(), "asset /th/");
+test("/ serves the Thai homepage to everyone, with no language redirect", async () => {
+  for (const h of [{}, { "accept-language": "en" }, { "accept-language": "ja,en;q=0.8" }, { "user-agent": "Googlebot" }, { "accept-language": "th" }]) {
+    const res = await get("/", h);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), "asset /th/");
   }
 });
 test("path redirects carry security headers", async () => {

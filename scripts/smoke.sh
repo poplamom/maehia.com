@@ -20,8 +20,8 @@ SEC=("x-content-type-options: nosniff" "referrer-policy: strict-origin-when-cros
      "strict-transport-security: max-age=31536000" "content-security-policy: default-src 'self'"
      "x-frame-options: DENY" "permissions-policy: " "cross-origin-opener-policy: same-origin")
 
-check /            302 "location: /en/" "${SEC[@]}"
-check "/?lang=th"  302 "set-cookie: lang=th;.*Secure; HttpOnly" "${SEC[@]}"
+check /            200 "${SEC[@]}"   # Thai homepage for everyone, no language redirect
+check "/?lang=th"  301 "location: .*/$" "${SEC[@]}"
 check /en/         200 "${SEC[@]}"
 check /map/        200 "${SEC[@]}"
 check /th/map/     301 "location: .*/map/" "${SEC[@]}"

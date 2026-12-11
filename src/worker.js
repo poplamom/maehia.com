@@ -36,17 +36,6 @@ export function route(path) {
   return { asset: "/th" + path };
 }
 
-const prefersThai = (request) =>
-  (request.headers.get("accept-language") || "").toLowerCase().split(",")[0].startsWith("th");
-
-const hasThaiCookie = (request) =>
-  (request.headers.get("cookie") || "").split(";").some((c) => c.trim() === "lang=th");
-
-const isCrawler = (request) =>
-  /googlebot|bingbot|duckduckbot|baiduspider|yandex|applebot|slurp|facebookexternalhit|twitterbot|linkedinbot/i.test(
-    request.headers.get("user-agent") || "",
-  );
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -58,25 +47,10 @@ export default {
       });
     }
 
-    if (path === "/") {
-      // Thai language switcher links to /?lang=th: remember the choice and go back to /.
-      if (url.searchParams.get("lang") === "th") {
-        return new Response(null, {
-          status: 302,
-          headers: secure({
-            location: "/",
-            "set-cookie": "lang=th; Path=/; Max-Age=31536000; SameSite=Lax; Secure; HttpOnly",
-            "cache-control": "no-store",
-          }),
-        });
-      }
-      // Visitors who have not chosen Thai and do not prefer it go to /en/.
-      if (!hasThaiCookie(request) && !prefersThai(request) && !isCrawler(request)) {
-        return new Response(null, {
-          status: 302,
-          headers: secure({ location: "/en/", "cache-control": "no-store", vary: "Accept-Language" }),
-        });
-      }
+    // Old Thai switcher links were /?lang=th. The Thai homepage is served at / to everyone
+    // (no language redirect, so crawlers and visitors see the same page); send them there.
+    if (path === "/" && url.searchParams.get("lang") === "th") {
+      return new Response(null, { status: 301, headers: secure({ location: url.origin + "/" }) });
     }
 
     const r = route(path);
