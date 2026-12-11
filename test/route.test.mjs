@@ -36,7 +36,7 @@ const assertSecure = (res) => {
 };
 
 test("security headers include CSP, HSTS and frame protection", () => {
-  assert.match(SECURITY_HEADERS["content-security-policy"], /script-src 'self';/);
+  assert.match(SECURITY_HEADERS["content-security-policy"], /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
   assert.match(SECURITY_HEADERS["content-security-policy"], /frame-ancestors 'none'/);
   assert.match(SECURITY_HEADERS["strict-transport-security"], /max-age=31536000/);
   assert.equal(SECURITY_HEADERS["x-frame-options"], "DENY");
