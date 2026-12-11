@@ -32,7 +32,7 @@ npm run deploy   # wrangler deploy to the live site (needs `wrangler login`)
 
 ## Deploying from GitHub
 
-Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Builds for other branches are turned off in Cloudflare (`preview_urls: false`), so the Cloudflare build token only ever runs code from `main`. GitHub Actions checks branches instead. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
+Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Builds for other branches are on again (`preview_urls: true`, since 11 Dec 2026) so article PRs get a staging preview at https://staging-maehia.pongsak-y.workers.dev for review before merge. Staging is not DAST-scanned: Aikido scans production after each deploy. GitHub Actions runs the required checks on every branch. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
 
 ## Checks and security scanning
 
