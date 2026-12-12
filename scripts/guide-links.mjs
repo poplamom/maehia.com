@@ -33,7 +33,7 @@ export function guideTitle(html) {
   const open = start === -1 ? -1 : html.indexOf(">", start + 3);
   const end = open === -1 ? -1 : html.indexOf("</h1>", open + 1);
   if (end === -1) throw new Error("guide page has no <h1>");
-  return html.slice(open + 1, end).replace(/<[^>]+>/g, "").trim();
+  return html.slice(open + 1, end).replaceAll(/<[^>]+>/g, "").trim();
 }
 
 export function renderLinks(lang, slugs, titles, self) {
