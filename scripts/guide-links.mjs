@@ -27,12 +27,10 @@ export function guideOrder(indexHtml, lang) {
 }
 
 export function guideTitle(html) {
-  // Plain string search (a lazy regex here can backtrack super-linearly):
-  // the text of the first h1 element.
   const start = html.indexOf("<h1");
-  const open = start === -1 ? -1 : html.indexOf(">", start + 3);
-  const end = open === -1 ? -1 : html.indexOf("</h1>", open + 1);
-  if (end === -1) throw new Error("guide page has no <h1>");
+  const open = html.indexOf(">", start + 3);
+  const end = html.indexOf("</h1>", open + 1);
+  if (start === -1 || open === -1 || end === -1) throw new Error("guide page has no <h1>");
   return html.slice(open + 1, end).replaceAll(/<[^>]+>/g, "").trim();
 }
 
