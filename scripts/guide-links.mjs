@@ -27,9 +27,18 @@ export function guideOrder(indexHtml, lang) {
 }
 
 export function guideTitle(html) {
-  const m = html.match(/<h1[^>]*>(.*?)<\/h1>/s);
-  if (!m) throw new Error("guide page has no <h1>");
-  return m[1].replace(/<[^>]+>/g, "").trim();
+  // Plain string search instead of /<h1[^>]*>(.*?)<\/h1>/s, which can
+  // backtrack super-linearly; same result: the text of the first <h1>…</h1>.
+  let from = 0;
+  for (;;) {
+    const start = html.indexOf("<h1", from);
+    if (start === -1) throw new Error("guide page has no <h1>");
+    const open = html.indexOf(">", start + 3);
+    if (open === -1) throw new Error("guide page has no <h1>");
+    const end = html.indexOf("</h1>", open + 1);
+    if (end !== -1) return html.slice(open + 1, end).replace(/<[^>]+>/g, "").trim();
+    from = start + 1;
+  }
 }
 
 export function renderLinks(lang, slugs, titles, self) {
