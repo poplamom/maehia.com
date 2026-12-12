@@ -13,8 +13,15 @@ import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { text } from "node:stream/consumers";
+import { existsSync } from "node:fs";
 
 const REPO = "poplamom/maehia.com";
+// Absolute path, not $PATH: Homebrew (Apple silicon, Intel) or system install.
+const GH = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh", "/usr/bin/gh"].find((p) => existsSync(p));
+if (!GH) {
+  console.error("GitHub CLI (gh) not found in /opt/homebrew/bin, /usr/local/bin or /usr/bin. Install it (brew install gh), run `gh auth login`, then run this script again.");
+  process.exit(1);
+}
 
 const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 
@@ -55,9 +62,9 @@ const server = createServer(async (req, res) => {
     process.exitCode = 1;
     return;
   }
-  const gh = spawn("gh", ["secret", "set", "GSC_OAUTH", "--repo", REPO], { stdio: ["pipe", "inherit", "inherit"] });
+  const gh = spawn(GH, ["secret", "set", "GSC_OAUTH", "--repo", REPO], { stdio: ["pipe", "inherit", "inherit"] });
   gh.on("error", () => {
-    console.error("GitHub CLI (gh) not found. Install it, run `gh auth login`, then run this script again.");
+    console.error("Could not start the GitHub CLI.");
     process.exitCode = 1;
   });
   gh.on("exit", (code) => {
