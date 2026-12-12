@@ -4,22 +4,25 @@
 //
 // 1. Google Cloud > APIs & Services > Credentials > Create OAuth client ID,
 //    type "Desktop app"; download its JSON.
-// 2. node scripts/gsc-oauth-login.mjs path/to/client_secret.json
+// 2. node scripts/gsc-oauth-login.mjs < ~/Downloads/client_secret_....json
 // 3. Sign in with the Google account that owns sc-domain:maehia.com and allow.
-// 4. Copy the one line it prints into the repo secret GSC_OAUTH, then delete
-//    the downloaded client JSON. Nothing is written to disk.
+// 4. The script stores the result as the repo secret GSC_OAUTH with the GitHub
+//    CLI (`gh auth login` first). The secret is never printed or written to
+//    disk. Then delete the downloaded client JSON.
 import { createServer } from "node:http";
 import { randomBytes, createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { text } from "node:stream/consumers";
+
+const REPO = "poplamom/maehia.com";
 
 const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 
-const file = process.argv[2];
-if (!file) {
-  console.error("Usage: node scripts/gsc-oauth-login.mjs client_secret.json");
+if (process.stdin.isTTY) {
+  console.error("Usage: node scripts/gsc-oauth-login.mjs < client_secret.json");
   process.exit(1);
 }
-const raw = JSON.parse(readFileSync(file, "utf8"));
+const raw = JSON.parse(await text(process.stdin));
 const { client_id, client_secret } = raw.installed ?? raw.web ?? raw;
 if (!client_id || !client_secret) {
   console.error("That file has no client_id/client_secret. Use the JSON of a Desktop app OAuth client.");
@@ -52,8 +55,16 @@ const server = createServer(async (req, res) => {
     process.exitCode = 1;
     return;
   }
-  console.log("\nPaste this whole line into the GitHub secret GSC_OAUTH:\n");
-  console.log(JSON.stringify({ client_id, client_secret, refresh_token: tok.refresh_token }));
+  const gh = spawn("gh", ["secret", "set", "GSC_OAUTH", "--repo", REPO], { stdio: ["pipe", "inherit", "inherit"] });
+  gh.on("error", () => {
+    console.error("GitHub CLI (gh) not found. Install it, run `gh auth login`, then run this script again.");
+    process.exitCode = 1;
+  });
+  gh.on("exit", (code) => {
+    if (code === 0) console.log("Saved the GSC_OAUTH secret. You can delete the client JSON now.");
+    else process.exitCode = code ?? 1;
+  });
+  gh.stdin.end(JSON.stringify({ client_id, client_secret, refresh_token: tok.refresh_token }));
 });
 
 server.listen(0, "127.0.0.1", () => {
