@@ -27,9 +27,31 @@ export function guideOrder(indexHtml, lang) {
 }
 
 export function guideTitle(html) {
-  const m = html.match(/<h1[^>]*>(.*?)<\/h1>/s);
-  if (!m) throw new Error("guide page has no <h1>");
-  return m[1].replace(/<[^>]+>/g, "").trim();
+  const start = html.indexOf("<h1");
+  const open = html.indexOf(">", start + 3);
+  const end = html.indexOf("</h1>", open + 1);
+  if (start === -1 || open === -1 || end === -1) throw new Error("guide page has no <h1>");
+  return stripTags(html.slice(open + 1, end)).trim();
+}
+
+// Removes every "<…>" tag (at least one character inside), without a regex.
+function stripTags(text) {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const lt = text.indexOf("<", i);
+    if (lt === -1) break;
+    const gt = text.indexOf(">", lt + 1);
+    if (gt === -1) break;
+    if (gt === lt + 1) {
+      out += text.slice(i, gt);
+      i = gt;
+    } else {
+      out += text.slice(i, lt);
+      i = gt + 1;
+    }
+  }
+  return out + text.slice(i);
 }
 
 export function renderLinks(lang, slugs, titles, self) {
