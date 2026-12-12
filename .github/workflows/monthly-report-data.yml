@@ -30,6 +30,7 @@ jobs:
           node-version: 22
       - name: Search Console
         env:
+          GSC_OAUTH: ${{ secrets.GSC_OAUTH }}
           GSC_SERVICE_ACCOUNT_KEY: ${{ secrets.GSC_SERVICE_ACCOUNT_KEY }}
           MONTH: ${{ inputs.month }}
         run: |

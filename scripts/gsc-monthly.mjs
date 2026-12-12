@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// Pulls last month's Search Console data for sc-domain:maehia.com with a
-// read-only service account and writes it as JSON for the monthly report.
-// Needs GSC_SERVICE_ACCOUNT_KEY (the service account's JSON key). The service
-// account's email must be added in Search Console as a Restricted user.
+// Pulls last month's Search Console data for sc-domain:maehia.com (read-only
+// scope) and writes it as JSON for the monthly report. Credentials, first found wins:
+//   GSC_OAUTH: {"client_id","client_secret","refresh_token"} for the owner's own
+//     Google account, made once with scripts/gsc-oauth-login.mjs.
+//   GSC_SERVICE_ACCOUNT_KEY: a service account's JSON key; the account's email
+//     must be a user in Search Console (blocked for new service accounts by a
+//     Google bug since April 2026: "email not found").
 // Usage: node scripts/gsc-monthly.mjs [--month YYYY-MM] [--out file.json]
 import { createSign } from "node:crypto";
 import { writeFileSync } from "node:fs";
@@ -41,6 +44,16 @@ async function accessToken(key) {
   return (await res.json()).access_token;
 }
 
+async function oauthToken(c) {
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "refresh_token", client_id: c.client_id, client_secret: c.client_secret, refresh_token: c.refresh_token }),
+  });
+  if (!res.ok) throw new Error(`token refresh failed: HTTP ${res.status}`);
+  return (await res.json()).access_token;
+}
+
 async function query(token, range, dimensions, rowLimit = 25000) {
   const res = await fetch(`https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/searchAnalytics/query`, {
     method: "POST",
@@ -54,13 +67,13 @@ async function query(token, range, dimensions, rowLimit = 25000) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const range = arg("--month") ? monthRange(arg("--month")) : previousMonth();
   const out = arg("--out") ?? `gsc-${range.month}.json`;
-  if (!process.env.GSC_SERVICE_ACCOUNT_KEY) {
-    writeFileSync(out, JSON.stringify({ ...range, error: "missing secret GSC_SERVICE_ACCOUNT_KEY" }, null, 2));
-    console.log("::warning::GSC_SERVICE_ACCOUNT_KEY is not set; no Search Console data pulled.");
+  const { GSC_OAUTH, GSC_SERVICE_ACCOUNT_KEY } = process.env;
+  if (!GSC_OAUTH && !GSC_SERVICE_ACCOUNT_KEY) {
+    writeFileSync(out, JSON.stringify({ ...range, error: "missing secret GSC_OAUTH (or GSC_SERVICE_ACCOUNT_KEY)" }, null, 2));
+    console.log("::warning::Neither GSC_OAUTH nor GSC_SERVICE_ACCOUNT_KEY is set; no Search Console data pulled.");
     process.exit(0);
   }
-  const key = JSON.parse(process.env.GSC_SERVICE_ACCOUNT_KEY);
-  const token = await accessToken(key);
+  const token = GSC_OAUTH ? await oauthToken(JSON.parse(GSC_OAUTH)) : await accessToken(JSON.parse(GSC_SERVICE_ACCOUNT_KEY));
   const [totals, pages, queries, days] = await Promise.all([
     query(token, range, []),
     query(token, range, ["page"]),
