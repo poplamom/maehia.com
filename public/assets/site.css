@@ -183,3 +183,4 @@ h1,h2,h3{overflow-wrap:break-word}
 .photo-cap{margin:8px 0 1em}
 @media (max-width:760px){.band .pd{padding-bottom:24px}.crumbs>span+span{display:none}.crumbs>span:has(+span){display:none}}
 .facts-panel a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+.card-noimg svg{position:absolute;inset:0;width:100%;height:100%}
