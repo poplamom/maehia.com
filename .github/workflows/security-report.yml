@@ -3,7 +3,8 @@ name: security-report
 # One summary of every scanner. Open the run's summary page to read it.
 on:
   schedule:
-    - cron: "30 2 * * 1" # Mondays 09:30 Asia/Bangkok, after the weekly DAST
+    # Temporarily daily (25 Dec 2026, owner request). Weekly was: "30 2 * * 1" (Mondays).
+    - cron: "30 2 * * *" # Daily 09:30 Asia/Bangkok
   workflow_dispatch:
 
 permissions:
