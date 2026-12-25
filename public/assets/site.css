@@ -385,7 +385,7 @@ html:lang(ru) .hero-pic{height:130px}
 @media (max-width:760px){
 .sec.is-4260ebe{padding-top:36px!important}
 .facts-panel{grid-template-columns:minmax(0,1fr);gap:0}
-dl.is-ddf7408{grid-template-columns:minmax(0,1fr)!important;gap:0!important}dl.is-ddf7408 dt{color:var(--muted)}dl.is-ddf7408 dd{margin:0 0 12px;font-size:16px}
+dl.is-ddf7408{grid-template-columns:minmax(0,1fr)!important;gap:0!important}dl.is-ddf7408 dt{color:var(--muted)}dl.is-ddf7408 dd{padding-bottom:12px;font-size:16px}
 }
 @media (min-width:1001px){
 .detail{grid-template-columns:minmax(0,1fr) 360px}
