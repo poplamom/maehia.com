@@ -342,3 +342,7 @@ h1{font-size:34px}.lead{font-size:17px}.home-hero{padding-top:22px;gap:20px}.hom
 .season-img{min-height:0}.season{min-height:0}.getting{padding-top:36px;padding-bottom:48px}
 .ftr .cols{gap:20px;padding-top:32px;padding-bottom:28px}
 }
+
+/* Header with the seven-item menu: one row from 1141px */
+.brand>span:last-child{white-space:nowrap;font-weight:500}.brand small{font-weight:400}
+@media (min-width:1141px){.nav{flex-wrap:nowrap}.links{gap:26px;flex-wrap:nowrap}.links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;white-space:nowrap}.langs a{padding:8px 9px}}
