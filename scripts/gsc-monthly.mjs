@@ -27,7 +27,7 @@ function monthRange(ym) {
 
 const b64url = (s) => Buffer.from(s).toString("base64url");
 
-async function accessToken(key) {
+export async function accessToken(key) {
   const now = Math.floor(Date.now() / 1000);
   const head = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const body = b64url(JSON.stringify({ iss: key.client_email, scope: SCOPE, aud: key.token_uri, iat: now, exp: now + 3600 }));
@@ -41,11 +41,14 @@ async function accessToken(key) {
   return (await res.json()).access_token;
 }
 
-async function query(token, range, dimensions, rowLimit = 25000) {
+export async function query(token, range, dimensions, rowLimit = 25000, { filters, dataState = "final" } = {}) {
   const res = await fetch(`https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/searchAnalytics/query`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ startDate: range.startDate, endDate: range.endDate, dimensions, rowLimit, dataState: "final", type: "web" }),
+    body: JSON.stringify({
+      startDate: range.startDate, endDate: range.endDate, dimensions, rowLimit, dataState, type: "web",
+      ...(filters ? { dimensionFilterGroups: [{ filters }] } : {}),
+    }),
   });
   if (!res.ok) throw new Error(`Search Console query ${dimensions.join(",") || "totals"} failed: HTTP ${res.status} ${await res.text()}`);
   return (await res.json()).rows ?? [];
