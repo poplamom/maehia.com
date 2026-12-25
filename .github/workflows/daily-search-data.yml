@@ -41,12 +41,15 @@ jobs:
           fi
       - name: Content freshness
         run: node scripts/content-freshness.mjs --json > out/freshness.json
+      # Base64, because GitHub masks every line of a multi-line secret in logs,
+      # and the key's lone "{" and "}" lines would mask every brace in the JSON.
       # Printed to the log: the report reads the log, because artifact
       # downloads go to a storage host that the report's network blocks.
       - name: Print data for the report
         run: |
           for f in out/gsc-daily.json out/freshness.json; do
-            echo "=== BEGIN $f ==="
-            jq -c . "$f"
+            echo "=== BEGIN $f (base64) ==="
+            jq -c . "$f" | base64 -w0
+            echo
             echo "=== END $f ==="
           done
