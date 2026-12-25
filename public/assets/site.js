@@ -42,14 +42,33 @@
   // Current section: bring it into view when the menu scrolls sideways on phones
   var now = document.querySelector('.links [aria-current]');
   if (now) now.parentNode.scrollLeft = now.offsetLeft - now.parentNode.offsetLeft - 24;
-  // Category filter on home
-  var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]');
+  // Category filter. data-cat may hold several words ("old mid fam"). A page may have two filter rows that work
+  // together: a card must then match the pressed button in each row, and the counts follow the other row's choice.
+  var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]'), rows = [];
+  chips.forEach(function (b) { if (rows.indexOf(b.parentNode) < 0) rows.push(b.parentNode); });
+  var has = function (c, f) { return f === 'all' || c.dataset.cat.split(' ').indexOf(f) > -1; };
+  // Does the card match every row's pressed button? In row `r`, use filter `f` instead.
+  var fits = function (c, r, f) {
+    return rows.every(function (row) {
+      var on = row.querySelector('[aria-pressed=true]');
+      return has(c, row === r ? f : on ? on.dataset.filter : 'all');
+    });
+  };
   chips.forEach(function (b) {
     b.onclick = function () {
       var shown = 0, e = document.getElementById('empty'), t = document.getElementById('places');
-      chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      cards.forEach(function (c) { c.hidden = b.dataset.filter !== 'all' && c.dataset.cat !== b.dataset.filter; if (!c.hidden) shown++; });
+      b.parentNode.querySelectorAll('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      cards.forEach(function (c) { c.hidden = !fits(c); if (!c.hidden) shown++; });
       if (e) e.hidden = shown > 0;
+      if (rows.length > 1) {
+        chips.forEach(function (x) {
+          var n = 0;
+          cards.forEach(function (c) { if (fits(c, x.parentNode, x.dataset.filter)) n++; });
+          x.textContent = x.textContent.replace(/\d+$/, n);
+          x.hidden = !n && x.getAttribute('aria-pressed') !== 'true';
+        });
+        cards.forEach(function (c) { c.parentNode.hidden = !c.parentNode.querySelector('[data-cat]:not([hidden])'); });
+      }
       if (t) t.scrollIntoView({ behavior: smooth });
     };
   });
@@ -62,8 +81,8 @@
     box.className = 'results'; box.hidden = true; box.setAttribute('aria-live', 'polite');
     form.parentNode.insertBefore(box, form.nextSibling);
     var collect = function (doc) {
-      doc.querySelectorAll('a.card').forEach(function (c) {
-        var href = c.getAttribute('href'), t = c.querySelector('.card-title'), d = c.querySelector('.card-text');
+      doc.querySelectorAll('a.card, a[data-card]').forEach(function (c) {
+        var href = c.getAttribute('href'), t = c.querySelector('.card-title') || c, d = c.querySelector('.card-text');
         if (!t || !href || href.charAt(0) !== '/') return;
         var it = items[href] || (items[href] = { href: href, title: t.textContent.trim(), text: d ? d.textContent.trim() : '', hay: '' });
         it.hay += ' ' + c.textContent.toLowerCase();

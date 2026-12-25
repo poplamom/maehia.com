@@ -42,6 +42,8 @@ Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). E
 
 Article blocks (styles at the end of `site.css`): `figure > figcaption` inside `.article` labels a photo; `dl.fit` is the "suits / doesn't suit" pair; `ul.spots > li` is one named place (hotel, restaurant, cafe) with an optional `figure`, then `.spot` holding `h3`, `.spot-meta`, a sentence and `.spot-go` for the buttons. Without a photo, leave the `figure` out.
 
+Cards with filters (places, stay): `.pills.filter` buttons carry `data-filter`, cards carry `data-cat`, which may hold several words (`old mid fam`). With two rows of buttons on a page both choices apply together and the counts follow. A card with its own buttons is a `div.card` whose title links to the text below; put the buttons inside `.card-facts`, or phones hide them. Cards without a photo leave out `.card-img` and sit in their own grid. A link with `data-card` is found by the homepage search without being a card.
+
 ## Checks and security scanning
 
 Every pull request and every push to `main` runs:
