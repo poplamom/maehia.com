@@ -177,3 +177,8 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 /* Long words (Russian) and wide tables stay inside the phone screen */
 h1,h2,h3{overflow-wrap:break-word}
 @media (max-width:760px){h1,h2,h3{hyphens:auto;-webkit-hyphens:auto}.facts-panel dl{grid-template-columns:fit-content(40%) minmax(0,1fr)}.facts-panel dt,.facts-panel dd{overflow-wrap:break-word;min-width:0}dl.is-ddf7408{grid-template-columns:fit-content(38%) minmax(0,1fr)!important}dl.is-ddf7408>*{overflow-wrap:break-word;min-width:0}.article table{display:block;overflow-x:auto}}
+/* Trail pages: facts box in two parts around the map buttons, and the "check before you go" note */
+.facts-panel .go+dl{margin-top:16px}
+.notice{margin:0 0 1.6em;padding:16px 18px;border-radius:var(--r);background:#fdf1d6;color:#4a3410}.notice p{margin:4px 0 0}
+.photo-cap{margin:8px 0 1em}
+@media (max-width:760px){.band .pd{padding-bottom:24px}.crumbs>span:last-child,.crumbs>span:nth-last-child(2){display:none}}
