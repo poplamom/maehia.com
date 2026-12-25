@@ -141,3 +141,12 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .lang-hint button{border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
 .pin-drop{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fdfcf7}
 .pin-label{position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;color:#fdfcf7;font:600 12px system-ui}
+
+/* Map and directions buttons in the facts box, map links in guides */
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.go .btn{flex:1 1 120px;min-height:44px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
+.band .go{margin-top:0}.facts-panel .btn-fill:hover{color:#fff}
+.maplink a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.shopline{color:var(--muted);font-size:15px}
+/* Long words (Russian) and wide tables stay inside the phone screen */
+h1,h2,h3{overflow-wrap:break-word}
+@media (max-width:760px){h1,h2,h3{hyphens:auto;-webkit-hyphens:auto}.facts-panel dl{grid-template-columns:fit-content(40%) minmax(0,1fr)}.facts-panel dt,.facts-panel dd{overflow-wrap:break-word;min-width:0}dl.is-ddf7408{grid-template-columns:fit-content(38%) minmax(0,1fr)!important}dl.is-ddf7408>*{overflow-wrap:break-word;min-width:0}.article table{display:block;overflow-x:auto}}
