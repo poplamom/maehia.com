@@ -50,8 +50,9 @@
   // Does the card match every row's pressed button? In row `r`, use filter `f` instead.
   var fits = function (c, r, f) {
     return rows.every(function (row) {
+      if (row === r) return has(c, f);
       var on = row.querySelector('[aria-pressed=true]');
-      return has(c, row === r ? f : on ? on.dataset.filter : 'all');
+      return !on || has(c, on.dataset.filter);
     });
   };
   chips.forEach(function (b) {
