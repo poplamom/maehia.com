@@ -346,3 +346,27 @@ h1{font-size:34px}.lead{font-size:17px}.home-hero{padding-top:22px;gap:20px}.hom
 /* Header with the seven-item menu: one row from 1141px */
 .brand>span:last-child{white-space:nowrap;font-weight:500}.brand small{font-weight:400}
 @media (min-width:1141px){.nav{flex-wrap:nowrap}.links{gap:26px;flex-wrap:nowrap}.links a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;white-space:nowrap}.langs a{padding:8px 9px}}
+
+/* Photo in the title area: beside the title on wide screens, a full-width strip under the menu on phones */
+.hero-pic{position:relative;margin:0;overflow:hidden;border-radius:var(--r-lg);background:var(--tint);aspect-ratio:16/10;min-width:0}
+.hero-pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-pic figcaption{position:absolute;right:0;bottom:0;padding:3px 10px;font-size:13px;background:rgba(20,40,28,.78);color:#fff;border-radius:var(--r) 0 0 0}
+.band .pd:has(>.hero-pic){grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:40px;padding-bottom:32px}
+@media (min-width:1001px){.guide-top:has(>.hero-pic){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);gap:0 48px;align-content:start}.guide-top>:not(.hero-pic){grid-column:1}.guide-top>.hero-pic{grid-column:2;grid-row:1/span 3;align-self:start;margin-top:36px}}
+.guide-top>.hero-pic{margin-bottom:20px}.narrow>.hero-pic{aspect-ratio:21/9;margin-bottom:20px}
+@media (max-width:760px){
+.band .pd:has(>.hero-pic){grid-template-columns:minmax(0,1fr);gap:14px;padding-top:0;padding-bottom:4px}.band:has(.hero-pic)+.sec{padding-top:12px!important}.band:has(.hero-pic) .is-a4a9f2e{gap:8px!important}
+.hero-pic,.narrow>.hero-pic{order:-1;height:160px;aspect-ratio:auto;border-radius:0;margin:0 -24px}
+html:lang(ru) .hero-pic{height:130px}
+.guide:has(.hero-pic),.narrow:has(>.hero-pic){padding-top:0!important}.guide-top:has(>.hero-pic){display:flex;flex-direction:column}.guide-top>.hero-pic,.narrow>.hero-pic{margin-bottom:14px}
+.band .tag{display:none}
+.hero-pic .sdots{display:none}.hero-pic .scount{top:auto;bottom:10px}
+}
+@media (max-width:760px) and (pointer:coarse){.hero-pic .sbtn{display:none}}
+/* Homepage on phones: title and lead on the first photo, the other two photos after the buttons */
+@media (max-width:760px){
+.home-hero{padding-top:0;gap:14px 8px;grid-template-columns:1fr 1fr}.home-lead,.mosaic{display:contents}.home-hero>*>*{grid-column:1/-1}
+.home-lead h1,.home-lead .lead{z-index:1;color:#fff;pointer-events:none}.home-lead h1{grid-row:1;padding-top:104px}.home-lead .lead{grid-row:2;margin:-8px 0 16px}
+.home-hero .tile-1{grid-area:1/1/3/-1;margin:0 -24px;border-radius:0}.tile-1::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,34,22,0),rgba(12,34,22,.1) 70px,rgba(12,34,22,.7) 112px,rgba(12,34,22,.78))}
+.home-hero .tile-1 span{display:none}.home-hero .tile-2,.home-hero .tile-3{grid-column:auto;grid-row:auto;aspect-ratio:3/2}
+}
