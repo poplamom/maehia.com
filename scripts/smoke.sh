@@ -7,7 +7,7 @@ fail=0
 
 check() { # path expected-status [header-regex...]
   local path="$1" want="$2"; shift 2
-  local out; out="$(curl -s -o /dev/null -D - -H "Accept-Language: en" "$BASE$path" | tr -d "\r")"
+  local out; out="$(curl -s --suppress-connect-headers --max-time 20 -o /dev/null -D - -H "Accept-Language: en" "$BASE$path" | tr -d "\r")"
   local got; got="$(printf '%s' "$out" | head -1 | awk '{print $2}')"
   if [[ "$got" != "$want" ]]; then echo "FAIL $path: status $got, want $want"; fail=1; return; fi
   for h in "$@"; do
@@ -25,6 +25,9 @@ check "/?lang=th"  301 "location: .*/$" "${SEC[@]}"
 check /en/         200 "${SEC[@]}"
 check /map/        200 "${SEC[@]}"
 check /th/map/     301 "location: .*/map/" "${SEC[@]}"
+check /zh/         200 "${SEC[@]}"
+check /ja/         200 "${SEC[@]}"
+check /ru/         200 "${SEC[@]}"
 check /en          307 "location: /en/"
 check /sitemap.xml 200
 check /robots.txt  200

@@ -57,6 +57,8 @@ Supply chain: `scripts/supply-chain.mjs` writes `sbom.cdx.json`, `assets-manifes
 
 Security report: the `security-report` workflow (Mondays and on demand) puts Aikido open issues, the SonarQube Cloud gate and measures, and the latest result of each workflow on `main` on one summary page.
 
+Uptime: the `uptime` workflow runs `scripts/smoke.sh` against https://maehia.com every 3 hours and on demand (three tries, two minutes apart). A failed run means the live site is broken: GitHub emails the owner of the schedule, and the steps are in [docs/incident-runbook.md](docs/incident-runbook.md). It is every 3 hours, not hourly, to save GitHub Actions minutes for the required checks.
+
 `main` is protected by the ruleset `protect-main`: pull request required, checks `test`, `sca`, `secrets`, `zizmor`, and `sonarqube` required, signed commits required (squash merges on GitHub are signed by GitHub), linear history, no force pushes or deletion.
 
 ## Draft marker

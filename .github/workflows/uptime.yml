@@ -1,0 +1,36 @@
+name: uptime
+
+# Is https://maehia.com up and serving every language? A failed run is the
+# alert; what to do next is in docs/incident-runbook.md.
+# Every 3 hours rather than hourly: each run bills one Actions minute, and the
+# required checks on pull requests share the same monthly allowance.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  uptime:
+    name: uptime
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Smoke test on production (3 tries)
+        run: |
+          for try in 1 2 3; do
+            echo "Try $try"
+            if scripts/smoke.sh https://maehia.com; then exit 0; fi
+            if [ "$try" -lt 3 ]; then sleep 120; fi
+          done
+          echo "::error::https://maehia.com failed 3 checks in a row. Follow docs/incident-runbook.md."
+          exit 1
