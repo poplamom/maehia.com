@@ -21,6 +21,8 @@ The pages are plain HTML. There is no build step, so edit the files in `public/`
 
 The homepage search box (`site.js`) covers every page that has a card on the homepage or on a section index page (`/guides/`, `/chiang-mai/places/`, ...), read from those pages on first use. A new article is searchable once its card is on its index page.
 
+The seasonal band on the five homepages (between `<!--season-->` markers) is generated: edit `src/seasons.json`, then run `node scripts/season.mjs`, which shows the season whose `from`–`until` range holds today's date in Chiang Mai, or removes the band. It does not change by itself, so rerun it when a season starts or ends.
+
 ## Commands
 
 ```sh
