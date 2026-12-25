@@ -19,6 +19,8 @@ This repository was rebuilt on 11 Dec 2026 from the live site (Worker version `f
 
 The pages are plain HTML. There is no build step, so edit the files in `public/` directly.
 
+The homepage search box (`site.js`) covers every page that has a card on the homepage or on a section index page (`/guides/`, `/chiang-mai/places/`, ...), read from those pages on first use. A new article is searchable once its card is on its index page.
+
 ## Commands
 
 ```sh

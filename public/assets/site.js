@@ -36,19 +36,70 @@
     dots.forEach(function (d, k) { d.onclick = function () { go(k); }; });
     s.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     s.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
-    document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+    s.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
   });
-  // Category filter + search on home
-  var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]'), q = document.getElementById('q'), cur = 'all';
-  function apply() {
-    var term = q ? q.value.trim().toLowerCase() : '', shown = 0;
-    cards.forEach(function (c) { var ok = (cur === 'all' || c.dataset.cat === cur) && (!term || c.textContent.toLowerCase().indexOf(term) > -1); c.hidden = !ok; if (ok) shown++; });
-    var e = document.getElementById('empty'); if (e) e.hidden = shown > 0;
+  var smooth = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  // Category filter on home
+  var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]');
+  chips.forEach(function (b) {
+    b.onclick = function () {
+      var shown = 0, e = document.getElementById('empty'), t = document.getElementById('places');
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      cards.forEach(function (c) { c.hidden = b.dataset.filter !== 'all' && c.dataset.cat !== b.dataset.filter; if (!c.hidden) shown++; });
+      if (e) e.hidden = shown > 0;
+      if (t) t.scrollIntoView({ behavior: smooth });
+    };
+  });
+  // Search on home: covers every page that has a card on this page or on a section index page.
+  // The index pages are fetched on first use, so there is no separate search index to keep up to date.
+  var form = document.getElementById('searchform'), q = document.getElementById('q');
+  if (form && q) {
+    var HUBS = ['guides/', 'chiang-mai/places/', 'chiang-mai/food/', 'chiang-mai/festivals/', 'chiang-mai/day-trips/', 'chiang-mai/areas/', 'chiang-mai/itineraries/', 'chiang-mai/plan/'];
+    var items = {}, loading = null, box = document.createElement('div'), emptyEl = document.getElementById('empty');
+    box.className = 'results'; box.hidden = true; box.setAttribute('aria-live', 'polite');
+    form.parentNode.insertBefore(box, form.nextSibling);
+    var collect = function (doc) {
+      doc.querySelectorAll('a.card').forEach(function (c) {
+        var href = c.getAttribute('href'), t = c.querySelector('.card-title'), d = c.querySelector('.card-text');
+        if (!t || !href || href.charAt(0) !== '/') return;
+        var it = items[href] || (items[href] = { href: href, title: t.textContent.trim(), text: d ? d.textContent.trim() : '', hay: '' });
+        it.hay += ' ' + c.textContent.toLowerCase();
+      });
+    };
+    collect(document);
+    var load = function () {
+      return loading || (loading = Promise.all(HUBS.map(function (h) {
+        return fetch(location.pathname + h).then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) { collect(new DOMParser().parseFromString(html, 'text/html')); }).catch(function () {});
+      })));
+    };
+    var render = function (done) {
+      var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      box.textContent = '';
+      if (!words.length) { box.hidden = true; return; }
+      var hits = Object.keys(items).map(function (k) { return items[k]; }).filter(function (it) {
+        return words.every(function (w) { return it.hay.indexOf(w) > -1; });
+      });
+      // Pages with the words in the title come first.
+      var inTitle = function (it) { var t = it.title.toLowerCase(); return words.every(function (w) { return t.indexOf(w) > -1; }) ? 0 : 1; };
+      hits.sort(function (a, b) { return inTitle(a) - inTitle(b); });
+      if (!hits.length) {
+        if (done && emptyEl) { var p = document.createElement('p'); p.textContent = emptyEl.textContent; box.appendChild(p); }
+        box.hidden = !box.firstChild; return;
+      }
+      var ul = document.createElement('ul');
+      hits.slice(0, 12).forEach(function (it) {
+        var li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('small');
+        a.href = it.href; b.textContent = it.title; s.textContent = it.text; a.appendChild(b); a.appendChild(s); li.appendChild(a); ul.appendChild(li);
+      });
+      box.appendChild(ul); box.hidden = false;
+    };
+    var search = function () { render(false); return load().then(function () { render(true); }); };
+    q.onfocus = load;
+    q.oninput = search;
+    form.onsubmit = function (e) { e.preventDefault(); search().then(function () { var a = box.querySelector('a'); if (a) a.focus(); }); };
+    form.parentNode.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; q.focus(); } });
   }
-  chips.forEach(function (b) { b.onclick = function () { cur = b.dataset.filter; chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); apply(); var t = document.getElementById('places'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); }; });
-  var form = document.getElementById('searchform');
-  if (form) form.onsubmit = function (e) { e.preventDefault(); apply(); var t = document.getElementById('places'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); };
-  if (q) q.oninput = apply;
   // Route tabs
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {
@@ -100,7 +151,7 @@
     btn.onclick = function () {
       var l = D.landmarks[+btn.dataset.focus]; map.fitBounds([l.ll, D.center], { padding: [60, 60] });
       if (route) route.remove(); route = L.polyline([l.ll, D.center], { color: '#1d5a35', weight: 3, dashArray: '2 8' }).addTo(map);
-      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+      el.scrollIntoView({ behavior: smooth });
     };
   });
 })();
