@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { LANGS, pickSeason, renderSeason, applySeason } from '../scripts/season.mjs';
+import { LANGS, pickSeason, renderSeason, applySeason, sortFestivals } from '../scripts/season.mjs';
 
 const seasons = JSON.parse(readFileSync(new URL('../src/seasons.json', import.meta.url), 'utf8'));
 
@@ -33,4 +33,11 @@ test('all five homepages carry the markers', () => {
     const html = readFileSync(new URL(`../public/${lang}/index.html`, import.meta.url), 'utf8');
     assert.doesNotThrow(() => applySeason(html, ''));
   }
+});
+
+test('festival lists show the next event first and finished ones last', () => {
+  const card = (h) => `<a class="card" href="/${h}/"><b>${h}</b></a>`;
+  const dates = { '/old/': { start: '2026-11-24', end: '2026-11-25' }, '/later/': { start: '2027-04-13' }, '/now/': { start: '2026-12-29', end: '2026-12-31' } };
+  const html = `<p>x</p>${card('old')}${card('later')}${card('now')}<p>y</p>`;
+  assert.equal(sortFestivals(html, '2026-12-30', (h) => dates[h]), `<p>x</p>${card('now')}${card('later')}${card('old')}<p>y</p>`);
 });
