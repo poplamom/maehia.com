@@ -40,6 +40,8 @@ npm run deploy   # wrangler deploy to the live site (needs `wrangler login`)
 
 Cloudflare Workers Builds is connected to this repository (since 11 Dec 2026). Every push or merge to `main` runs `npx wrangler deploy` and goes live on maehia.com. Builds for other branches are on again (`preview_urls: true`, since 11 Dec 2026) so article PRs get a staging preview at https://staging-maehia.pongsak-y.workers.dev for review before merge. Staging is not DAST-scanned: Aikido scans production after each deploy. GitHub Actions runs the required checks on every branch. Settings: Cloudflare dashboard > Workers & Pages > `maehia` > Settings > Builds.
 
+Article blocks (styles at the end of `site.css`): `figure > figcaption` inside `.article` labels a photo; `dl.fit` is the "suits / doesn't suit" pair; `ul.spots > li` is one named place (hotel, restaurant, cafe) with an optional `figure`, then `.spot` holding `h3`, `.spot-meta`, a sentence and `.spot-go` for the buttons. Without a photo, leave the `figure` out.
+
 ## Checks and security scanning
 
 Every pull request and every push to `main` runs:
