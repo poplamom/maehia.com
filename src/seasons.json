@@ -1,12 +1,96 @@
 [
   {
+    "id": "newyear",
+    "from": "2026-12-25",
+    "until": "2027-01-01",
+    "href": "/chiang-mai/festivals/new-year/",
+    "img": "newyear-1",
+    "source": "https://www.prachachat.net/economic/news-2113791 (25 Dec 2026)",
+    "links": [
+      "/guides/chiang-mai-night-markets/",
+      "/guides/winter-in-chiang-mai/",
+      "/royal-park-rajapruek/"
+    ],
+    "text": {
+      "th": {
+        "kicker": "เทศกาลที่กำลังจะมา",
+        "date": "29–31 ธ.ค. 2569",
+        "title": "เคานต์ดาวน์ปีใหม่เชียงใหม่",
+        "body": "ดูจุดจัดงานกลางเมือง สวดมนต์ข้ามปี และกฎโคมลอยก่อนออกจากที่พัก",
+        "cta": "ดูงานคืนสิ้นปี",
+        "alt": "สะพานนวรัฐประดับไฟตอนกลางคืน (ภาพ ม.ค. 2550)",
+        "links": [
+          "ตลาดกลางคืน",
+          "10 ที่เที่ยวหน้าหนาว",
+          "สวนดอกไม้ที่ราชพฤกษ์"
+        ]
+      },
+      "en": {
+        "kicker": "Coming up",
+        "date": "29–31 Dec 2026",
+        "title": "New Year countdown in Chiang Mai",
+        "body": "Check the city venues, temple chanting and lantern rules before you head out.",
+        "cta": "See New Year's Eve events",
+        "alt": "Nawarat Bridge lit up at night (photo: January 2007)",
+        "links": [
+          "Night markets",
+          "10 winter places",
+          "Gardens at Royal Park Rajapruek"
+        ]
+      },
+      "zh": {
+        "kicker": "即将到来的节庆",
+        "date": "2026年12月29–31日",
+        "title": "清迈跨年倒计时",
+        "body": "出门前先看市中心活动地点、寺庙诵经和天灯规定。",
+        "cta": "查看跨年夜活动",
+        "alt": "夜晚亮灯的Nawarat大桥（摄于2007年1月）",
+        "links": [
+          "夜市",
+          "10个冬季好去处",
+          "拉查帕普克花园"
+        ]
+      },
+      "ja": {
+        "kicker": "もうすぐ開催",
+        "date": "2026年12月29〜31日",
+        "title": "チェンマイの年越しカウントダウン",
+        "body": "出かける前に、市内の会場、寺院の読経、コムローイの規則を確認しましょう。",
+        "cta": "大晦日のイベントを見る",
+        "alt": "ライトアップされた夜のナワラット橋（2007年1月撮影）",
+        "links": [
+          "ナイトマーケット",
+          "冬の10スポット",
+          "ラーチャプルックの庭園"
+        ]
+      },
+      "ru": {
+        "kicker": "Скоро",
+        "date": "29–31 дек. 2026",
+        "title": "Новогодний обратный отсчёт в Чиангмае",
+        "body": "Перед выходом проверьте площадки в центре, молебны в храмах и правила запуска фонариков.",
+        "cta": "События новогодней ночи",
+        "alt": "Мост Наварат с ночной подсветкой (фото января 2007 года)",
+        "links": [
+          "Ночные рынки",
+          "10 зимних мест",
+          "Сады парка Ратчапхрыек"
+        ]
+      }
+    }
+  },
+  {
     "id": "flower",
     "from": "2026-12-25",
     "until": "2027-02-14",
     "href": "/chiang-mai/festivals/flower-festival/",
     "img": "flowerfest-1",
     "source": "https://www.chiangmainews.co.th/news/chiangmai/4252896/ (25 Dec 2026)",
-    "links": ["/royal-park-rajapruek/", "/guides/winter-in-chiang-mai/", "/chiang-mai/plan/best-time-to-visit/"],
+    "links": [
+      "/royal-park-rajapruek/",
+      "/guides/winter-in-chiang-mai/",
+      "/chiang-mai/plan/best-time-to-visit/"
+    ],
     "text": {
       "th": {
         "kicker": "เทศกาลที่กำลังจะมา",
@@ -15,7 +99,11 @@
         "body": "ขบวนรถบุปผชาติและสวนดอกไม้กลางเมือง สถานที่และเวลาขบวนปีนี้ยังไม่ประกาศ",
         "cta": "ดูวันงานและวิธีเตรียมตัว",
         "alt": "ขบวนรถบุปผชาติในงานไม้ดอกไม้ประดับเชียงใหม่",
-        "links": ["สวนดอกไม้ที่ราชพฤกษ์", "10 ที่เที่ยวหน้าหนาว", "เที่ยวเดือนไหนดี"]
+        "links": [
+          "สวนดอกไม้ที่ราชพฤกษ์",
+          "10 ที่เที่ยวหน้าหนาว",
+          "เที่ยวเดือนไหนดี"
+        ]
       },
       "en": {
         "kicker": "Coming up",
@@ -24,7 +112,11 @@
         "body": "Floral floats and flower gardens in the city. This year's venues and parade times are not announced yet.",
         "cta": "See dates and how to plan",
         "alt": "Floral float parade at the Chiang Mai Flower Festival",
-        "links": ["Gardens at Royal Park Rajapruek", "10 winter places", "Best time to visit"]
+        "links": [
+          "Gardens at Royal Park Rajapruek",
+          "10 winter places",
+          "Best time to visit"
+        ]
       },
       "zh": {
         "kicker": "即将到来的节庆",
@@ -33,7 +125,11 @@
         "body": "花车巡游与市区花展。今年的场地和巡游时间尚未公布。",
         "cta": "查看日期与行前准备",
         "alt": "清迈花卉节的花车巡游",
-        "links": ["拉查帕普克皇家花园", "冬季10个好去处", "几月去最好"]
+        "links": [
+          "拉查帕普克皇家花园",
+          "冬季10个好去处",
+          "几月去最好"
+        ]
       },
       "ja": {
         "kicker": "もうすぐ開催",
@@ -42,7 +138,11 @@
         "body": "花車のパレードと街なかの花の庭園。今年の会場とパレードの時刻はまだ発表されていません。",
         "cta": "日程と準備を見る",
         "alt": "チェンマイ・フラワーフェスティバルの花車パレード",
-        "links": ["ラーチャプルック王室庭園", "冬の10スポット", "ベストシーズン"]
+        "links": [
+          "ラーチャプルック王室庭園",
+          "冬の10スポット",
+          "ベストシーズン"
+        ]
       },
       "ru": {
         "kicker": "Скоро",
@@ -51,7 +151,11 @@
         "body": "Парад цветочных платформ и сады в центре города. Площадки и время парада в этом году ещё не объявлены.",
         "cta": "Даты и подготовка",
         "alt": "Парад цветочных платформ на Фестивале цветов в Чиангмае",
-        "links": ["Сады парка Ратчапхрыек", "10 мест зимой", "Когда лучше ехать"]
+        "links": [
+          "Сады парка Ратчапхрыек",
+          "10 мест зимой",
+          "Когда лучше ехать"
+        ]
       }
     }
   }
