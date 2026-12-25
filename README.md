@@ -21,7 +21,9 @@ The pages are plain HTML. There is no build step, so edit the files in `public/`
 
 The homepage search box (`site.js`) covers every page that has a card on the homepage or on a section index page (`/guides/`, `/chiang-mai/places/`, ...), read from those pages on first use. A new article is searchable once its card is on its index page.
 
-The seasonal band on the five homepages (between `<!--season-->` markers) is generated: edit `src/seasons.json`, then run `node scripts/season.mjs`, which shows the season whose `from`–`until` range holds today's date in Chiang Mai, or removes the band. It does not change by itself, so rerun it when a season starts or ends.
+The seasonal band on the five homepages (between `<!--season-->` markers) is generated: edit `src/seasons.json`, then run `node scripts/season.mjs`, which shows the season whose `from`–`until` range holds today's date in Chiang Mai, or, between seasons, one line that links to the next event. The same run sorts the five festival lists (`/chiang-mai/festivals/`) by the event dates in each page's data, with finished events last. It does not change by itself, so rerun it when a season starts or ends, or after adding a festival page.
+
+**Page design.** One set of styles for every page is at the end of `public/assets/site.css` ("Chiang Mai design"): green for buttons and links, marigold for dates and anything not announced yet, 8px corners on controls and 14px on cards. Every page answers first: a facts box (`.facts-panel`), a tappable list (`.pick-list`, `.day-list`, `.place-rows`) or cards come before the photo and the text. Cards on the places list carry hours and the fee, copied from each place's own facts box (`.card-facts`); when you change one, change the other. Give tables with four or more columns the class `stack` and a `data-label` on each cell, so phones show them as rows.
 
 ## Commands
 

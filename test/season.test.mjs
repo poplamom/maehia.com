@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { LANGS, pickSeason, renderSeason, applySeason, sortFestivals } from '../scripts/season.mjs';
+import { LANGS, pickSeason, renderSeason, applySeason, sortFestivals, renderNext } from '../scripts/season.mjs';
 
 const seasons = JSON.parse(readFileSync(new URL('../src/seasons.json', import.meta.url), 'utf8'));
 
@@ -40,4 +40,13 @@ test('festival lists show the next event first and finished ones last', () => {
   const dates = { '/old/': { start: '2026-11-24', end: '2026-11-25' }, '/later/': { start: '2027-04-13' }, '/now/': { start: '2026-12-29', end: '2026-12-31' } };
   const html = `<p>x</p>${card('old')}${card('later')}${card('now')}<p>y</p>`;
   assert.equal(sortFestivals(html, '2026-12-30', (h) => dates[h]), `<p>x</p>${card('now')}${card('later')}${card('old')}<p>y</p>`);
+});
+
+test('between seasons the homepage names the next event and links to it', () => {
+  const list = '<a class="card" href="/en/x/"><span class="cal-date">12–14 Feb 2027</span><span class="card-title">Flower Festival</span><p>t</p></a>';
+  const out = renderNext(list, 'en');
+  assert.match(out, /href="\/en\/x\/"/);
+  assert.match(out, /Next event: <b>Flower Festival<\/b>/);
+  assert.match(out, /12–14 Feb 2027/);
+  assert.equal(renderNext('<p>none</p>', 'en'), '');
 });

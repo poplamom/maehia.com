@@ -39,6 +39,9 @@
     s.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
   });
   var smooth = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  // Current section: bring it into view when the menu scrolls sideways on phones
+  var now = document.querySelector('.links [aria-current]');
+  if (now) now.parentNode.scrollLeft = now.offsetLeft - now.parentNode.offsetLeft - 24;
   // Category filter on home
   var cards = document.querySelectorAll('[data-cat]'), chips = document.querySelectorAll('[data-filter]');
   chips.forEach(function (b) {
