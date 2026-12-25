@@ -2,7 +2,7 @@
 // Fill the seasonal band on the five homepages from src/seasons.json, and put the
 // next event first on the five festival lists (events that are over go last).
 // Usage: node scripts/season.mjs [YYYY-MM-DD]   (default: today in Chiang Mai)
-// The first season whose from..until range holds the date is shown; none = the band is removed.
+// The first season whose from..until range holds the date is shown; none = one line with the next event.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +25,17 @@ export function renderSeason(season, lang) {
     + `<div class="season-body"><span class="season-kicker">${esc(t.kicker)}</span><p class="season-date">${esc(t.date)}</p>`
     + `<h2 id="season-title">${esc(t.title)}</h2><p>${esc(t.body)}</p>`
     + `<a class="btn season-btn" href="${pre}${season.href}">${esc(t.cta)}</a><div class="season-links">${links}</div></div></div></section>`;
+}
+
+const NEXT = { th: 'งานถัดไป', en: 'Next event', zh: '下一个节庆', ja: '次のイベント', ru: 'Ближайшее событие' };
+
+// Between seasons: one line that links to the next event, read from the sorted festival list.
+export function renderNext(listHtml, lang) {
+  const card = listHtml.match(/<a class="card" href="([^"]+)".*?<\/a>/s);
+  const title = card?.[0].match(/class="card-title">(.*?)<\/span>(?=<)/s)?.[1].replace(/<[^>]+>/g, '');
+  const date = card?.[0].match(/class="cal-date">([^<]*)/)?.[1];
+  if (!title || !date) return '';
+  return `<section class="wrap"><a class="next-event" href="${card[1]}"><span>${NEXT[lang]}: <b>${title}</b></span><span class="cal-date">${date}</span></a></section>`;
 }
 
 export function applySeason(html, block) {
@@ -57,10 +68,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`bad date: ${date}`);
   const season = pickSeason(JSON.parse(readFileSync(new URL('src/seasons.json', root), 'utf8')), date);
   for (const lang of LANGS) {
-    const file = new URL(`public/${lang}/index.html`, root);
-    writeFileSync(file, applySeason(readFileSync(file, 'utf8'), renderSeason(season, lang)));
     const list = new URL(`public/${lang}/chiang-mai/festivals/index.html`, root);
-    writeFileSync(list, sortFestivals(readFileSync(list, 'utf8'), date, (href) => eventDates(href, lang)));
+    const sorted = sortFestivals(readFileSync(list, 'utf8'), date, (href) => eventDates(href, lang));
+    writeFileSync(list, sorted);
+    const file = new URL(`public/${lang}/index.html`, root);
+    const block = season ? renderSeason(season, lang) : renderNext(sorted, lang);
+    writeFileSync(file, applySeason(readFileSync(file, 'utf8'), block));
   }
   console.log(`${date}: ${season ? season.id : 'no season'}`);
 }
