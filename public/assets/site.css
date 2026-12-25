@@ -123,6 +123,33 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 @media (max-width:380px){.brand-mark{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 
+/* Homepage: trip shortcuts, most-searched places, seasonal band (scripts/season.mjs) */
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.quick a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--accent-l);color:var(--accent-dd);font-size:15px;font-weight:500;text-decoration:none}
+.quick a:hover{background:var(--accent-m)}
+.top-places{padding-top:24px;padding-bottom:40px}.top-places>.faint{margin:12px 0 0}
+#places .chips{margin-top:16px}
+.season{--s-bg:var(--accent-l);--s-ink:var(--accent-dd);--s-fill:var(--accent-d);display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;background:var(--s-bg);color:var(--text)}
+.season-flower{--s-bg:#fbe6ee;--s-ink:#8a1f4f;--s-fill:#a3275f}
+.season-img{position:relative;overflow:hidden;min-height:340px}
+.season-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.season-flower .season-img img{transform:scale(1.75);transform-origin:14% 62%}
+.season-body{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:36px}
+.season-body p,.season-body h2{margin:0}.season-body h2{font-size:clamp(20px,2.2vw,26px)}
+.season-kicker{font-size:14px;font-weight:500;color:var(--s-ink)}
+.season-body .season-date{font-size:clamp(30px,4vw,44px);line-height:1.15;font-weight:500;color:var(--s-ink)}
+.season-btn{min-height:44px;margin-top:6px;background:var(--s-fill);border-color:var(--s-fill);color:#fff}.season-btn:hover{background:var(--s-ink);color:#fff}
+.season-links{display:flex;flex-wrap:wrap;gap:0 18px}.season-links a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;color:var(--s-ink)}
+.ev b a{color:inherit}
+.lang-hint a,.lang-hint button{display:inline-flex;align-items:center;min-height:44px}.lang-hint button{justify-content:center;min-width:44px}
+@media (min-width:1000px){.grid-4{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:760px){
+.hero-home{gap:20px;padding-bottom:20px}.hero-home .hero-img{aspect-ratio:16/9}
+.top-places{padding-top:12px;padding-bottom:32px}.hero-home .stats{flex-wrap:nowrap}.hero-home .stats b{white-space:nowrap}
+.season{grid-template-columns:1fr}.season-img{min-height:0;aspect-ratio:16/9}.season-body{padding:22px 20px 14px}
+.grid-hours .card-text~.faint{display:block}
+}
+
 /* Visit Chiang Mai layer */
 .detail{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;align-items:start}
 .detail-main{max-width:760px}

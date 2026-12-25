@@ -1,0 +1,58 @@
+[
+  {
+    "id": "flower",
+    "from": "2026-12-25",
+    "until": "2027-02-14",
+    "href": "/chiang-mai/festivals/flower-festival/",
+    "img": "flowerfest-1",
+    "source": "https://www.chiangmainews.co.th/news/chiangmai/4252896/ (25 Dec 2026)",
+    "links": ["/royal-park-rajapruek/", "/guides/winter-in-chiang-mai/", "/chiang-mai/plan/best-time-to-visit/"],
+    "text": {
+      "th": {
+        "kicker": "เทศกาลที่กำลังจะมา",
+        "date": "12–14 ก.พ. 2570",
+        "title": "งานไม้ดอกไม้ประดับเชียงใหม่ ครั้งที่ 50",
+        "body": "ขบวนรถบุปผชาติและสวนดอกไม้กลางเมือง สถานที่และเวลาขบวนปีนี้ยังไม่ประกาศ",
+        "cta": "ดูวันงานและวิธีเตรียมตัว",
+        "alt": "ขบวนรถบุปผชาติในงานไม้ดอกไม้ประดับเชียงใหม่",
+        "links": ["สวนดอกไม้ที่ราชพฤกษ์", "10 ที่เที่ยวหน้าหนาว", "เที่ยวเดือนไหนดี"]
+      },
+      "en": {
+        "kicker": "Coming up",
+        "date": "12–14 Feb 2027",
+        "title": "The 50th Chiang Mai Flower Festival",
+        "body": "Floral floats and flower gardens in the city. This year's venues and parade times are not announced yet.",
+        "cta": "See dates and how to plan",
+        "alt": "Floral float parade at the Chiang Mai Flower Festival",
+        "links": ["Gardens at Royal Park Rajapruek", "10 winter places", "Best time to visit"]
+      },
+      "zh": {
+        "kicker": "即将到来的节庆",
+        "date": "2027年2月12–14日",
+        "title": "第50届清迈花卉节",
+        "body": "花车巡游与市区花展。今年的场地和巡游时间尚未公布。",
+        "cta": "查看日期与行前准备",
+        "alt": "清迈花卉节的花车巡游",
+        "links": ["拉查帕普克皇家花园", "冬季10个好去处", "几月去最好"]
+      },
+      "ja": {
+        "kicker": "もうすぐ開催",
+        "date": "2027年2月12〜14日",
+        "title": "第50回 フラワーフェスティバル",
+        "body": "花車のパレードと街なかの花の庭園。今年の会場とパレードの時刻はまだ発表されていません。",
+        "cta": "日程と準備を見る",
+        "alt": "チェンマイ・フラワーフェスティバルの花車パレード",
+        "links": ["ラーチャプルック王室庭園", "冬の10スポット", "ベストシーズン"]
+      },
+      "ru": {
+        "kicker": "Скоро",
+        "date": "12–14 февраля 2027",
+        "title": "50-й Фестиваль цветов в Чиангмае",
+        "body": "Парад цветочных платформ и сады в центре города. Площадки и время парада в этом году ещё не объявлены.",
+        "cta": "Даты и подготовка",
+        "alt": "Парад цветочных платформ на Фестивале цветов в Чиангмае",
+        "links": ["Сады парка Ратчапхрыек", "10 мест зимой", "Когда лучше ехать"]
+      }
+    }
+  }
+]
