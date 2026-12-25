@@ -173,6 +173,12 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.go .btn{flex:1 1 120px;min-height:44px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
 .band .go{margin-top:0}.facts-panel .btn-fill:hover{color:#fff}
 .maplink a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+/* Guides: facts box above the photo, and a tappable list of the places */
+.article>.facts-panel{position:static;margin:0 0 1.2em}.article>.facts-panel .maplink{margin:6px 0 0}
+.pick{list-style:none;counter-reset:p;padding:0;margin:0 0 1em}.pick li{counter-increment:p;margin:0;border-bottom:1px solid var(--line)}
+.pick a{position:relative;display:block;min-height:44px;padding:9px 0 9px 34px;text-decoration:none;color:var(--text)}.pick a::before{content:counter(p);position:absolute;left:0;top:9px;color:var(--faint)}
+.pick b{display:block;font-weight:500;color:var(--accent-d)}.pick span{font-size:14px;color:var(--muted)}.pick a:hover b{text-decoration:underline}
+.linklist a{display:inline-flex;align-items:center;min-height:44px}
 .shopline{color:var(--muted);font-size:15px}
 /* Long words (Russian) and wide tables stay inside the phone screen */
 h1,h2,h3{overflow-wrap:break-word}
