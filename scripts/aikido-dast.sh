@@ -72,7 +72,18 @@ while (( on_demand )); do
 done
 
 get_token
-issues=$(api "$API/issues/export?format=json&per_page=5000&filter_status=open&filter_domain_id=$AIKIDO_DOMAIN_ID&filter_severities=$SEVERITIES")
+resp=$(mktemp)
+code=$(curl -sS -o "$resp" -w '%{http_code}' -H "Authorization: Bearer $token" -H 'Accept: application/json' \
+  "$API/issues/export?format=json&per_page=5000&filter_status=open&filter_domain_id=$AIKIDO_DOMAIN_ID&filter_severities=$SEVERITIES")
+if [[ "$code" == 402 ]]; then
+  # The Free plan also refuses the issues API, so CI cannot read results.
+  # Aikido still scans weekly and shows findings in its dashboard and alerts.
+  echo "::warning::Aikido issues API refused on this plan (402): $(head -c 300 "$resp"). No CI gate; review findings in the Aikido dashboard."
+  echo "### Aikido DAST: skipped, the Aikido plan does not allow API scans or issue export (HTTP 402). Aikido's weekly automatic scan still runs; see its dashboard." >>"$SUMMARY"
+  rm -f "$resp"; exit 0
+fi
+[[ "$code" == 2?? ]] || { echo "::error::Aikido issues request failed: HTTP $code $(head -c 300 "$resp")"; exit 2; }
+issues=$(cat "$resp"); rm -f "$resp"
 count=$(jq 'length' <<<"$issues")
 {
   echo "### Aikido DAST ($SEVERITIES)"
