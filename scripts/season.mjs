@@ -32,7 +32,7 @@ const NEXT = { th: 'งานถัดไป', en: 'Next event', zh: '下一个�
 // Between seasons: one line that links to the next event, read from the sorted festival list.
 export function renderNext(listHtml, lang) {
   const card = listHtml.match(/<a class="card" href="([^"]+)".*?<\/a>/s);
-  const title = card?.[0].split('class="card-title">')[1]?.split('</span>')[0].replace(/<[^>]+>/g, '');
+  const title = card?.[0].split('class="card-title">')[1]?.split('</span>')[0].replace(/<[^<>]+>/g, '');
   const date = card?.[0].match(/class="cal-date">([^<]*)/)?.[1];
   if (!title || !date) return '';
   return `<section class="wrap"><a class="next-event" href="${card[1]}"><span>${NEXT[lang]}: <b>${title}</b></span><span class="cal-date">${date}</span></a></section>`;
