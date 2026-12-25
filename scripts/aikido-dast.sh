@@ -41,10 +41,26 @@ last_scanned() {
 get_token # cache the token in this shell; $(api ...) subshells reuse it
 start=$(date +%s)
 echo "Starting Aikido scan of domain $AIKIDO_DOMAIN_ID"
-api -X POST "$API/domains/scan" -H 'Content-Type: application/json' \
-  -d "{\"domain_id\": $AIKIDO_DOMAIN_ID}" >/dev/null
+# Not api(): read the status ourselves so a plan limit doesn't kill the run.
+resp=$(mktemp)
+code=$(curl -sS -o "$resp" -w '%{http_code}' -X POST "$API/domains/scan" \
+  -H "Authorization: Bearer $token" -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d "{\"domain_id\": $AIKIDO_DOMAIN_ID}")
+on_demand=1
+case "$code" in
+  2??) ;;
+  402)
+    # Aikido answers 402 Payment Required when the plan has no on-demand scans
+    # (Free plan: weekly automatic scans only). Keep gating on the open issues
+    # from Aikido's own latest scan instead of failing the whole check.
+    echo "::warning::Aikido refused an on-demand scan (402, plan limit): $(head -c 300 "$resp"). Checking issues from the last automatic scan."
+    echo "### Aikido DAST: on-demand scan not available on this plan (HTTP 402); checked issues from the last automatic scan" >>"$SUMMARY"
+    on_demand=0 ;;
+  *) echo "::error::Aikido scan request failed: HTTP $code $(head -c 300 "$resp")"; exit 2 ;;
+esac
+rm -f "$resp"
 
-while :; do
+while (( on_demand )); do
   get_token
   ts=$(last_scanned)
   if [[ "${ts%.*}" =~ ^[0-9]+$ ]] && (( ${ts%.*} >= start )); then echo "Scan finished at $ts"; break; fi
