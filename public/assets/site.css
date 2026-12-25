@@ -181,4 +181,5 @@ h1,h2,h3{overflow-wrap:break-word}
 .facts-panel .go+dl{margin-top:16px}
 .notice{margin:0 0 1.6em;padding:16px 18px;border-radius:var(--r);background:#fdf1d6;color:#4a3410}.notice p{margin:4px 0 0}
 .photo-cap{margin:8px 0 1em}
-@media (max-width:760px){.band .pd{padding-bottom:24px}.crumbs>span:last-child,.crumbs>span:nth-last-child(2){display:none}}
+@media (max-width:760px){.band .pd{padding-bottom:24px}.crumbs>span+span{display:none}.crumbs>span:has(+span){display:none}}
+.facts-panel a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
