@@ -362,11 +362,18 @@ html:lang(ru) .hero-pic{height:130px}
 .band .tag{display:none}
 .hero-pic .sdots{display:none}.hero-pic .scount{top:auto;bottom:10px}
 }
-@media (max-width:760px) and (pointer:coarse){.hero-pic .sbtn{display:none}}
+@media (max-width:760px) and (pointer:coarse){.hero-pic .sbtn:not(:focus-visible){opacity:0}}
 /* Homepage on phones: title and lead on the first photo, the other two photos after the buttons */
 @media (max-width:760px){
 .home-hero{padding-top:0;gap:14px 8px;grid-template-columns:1fr 1fr}.home-lead,.mosaic{display:contents}.home-hero>*>*{grid-column:1/-1}
 .home-lead h1,.home-lead .lead{z-index:1;color:#fff;pointer-events:none}.home-lead h1{grid-row:1;padding-top:104px}.home-lead .lead{grid-row:2;margin:-8px 0 16px}
-.home-hero .tile-1{grid-area:1/1/3/-1;margin:0 -24px;border-radius:0}.tile-1::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,34,22,0),rgba(12,34,22,.1) 70px,rgba(12,34,22,.7) 112px,rgba(12,34,22,.78))}
+.home-hero .tile-1{grid-area:1/1/3/-1;margin:0 -24px;border-radius:0}.tile-1::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(12,34,22,0),rgba(12,34,22,.1) 60px,rgba(12,34,22,.74) 104px,rgba(12,34,22,.78))}
 .home-hero .tile-1 span{display:none}.home-hero .tile-2,.home-hero .tile-3{grid-column:auto;grid-row:auto;aspect-ratio:3/2}
 }
+
+/* Wide screens: facts box shows three rows, then the button, then the rest, as on phones */
+@media (min-width:761px){
+.facts-panel{display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);gap:9px 16px}.facts-panel>*{grid-column:1/-1;order:3}.facts-panel>h2{order:0;margin:0}.facts-panel>dl{display:contents}
+.facts-panel dt,.facts-panel dd{order:2}.facts-panel>dl:first-of-type>:nth-child(-n+6){order:0}.facts-panel>.go{order:1;margin:6px 0}.facts-panel .go+dl{margin:0}
+}
+@media (min-width:1001px){.band .pd>.hero-pic{aspect-ratio:16/9}}
