@@ -1,7 +1,10 @@
 name: dast
 
-# Aikido DAST of https://maehia.com after each production deploy (push to
-# main, once the Cloudflare Workers Builds check passes), weekly, on demand.
+# DAST of https://maehia.com after each production deploy (push to main),
+# weekly, on demand:
+# - zap-baseline: OWASP ZAP passive baseline scan (free, runs here).
+# - aikido-dast: Aikido; on the Free plan its API refuses scans (402), so the
+#   job only warns and Aikido's own weekly scan is read in its dashboard.
 on:
   push:
     branches: [main]
@@ -68,3 +71,63 @@ jobs:
           SEVERITIES: critical,high
           TIMEOUT_SECONDS: "3000"
         run: scripts/aikido-dast.sh
+
+  zap:
+    name: zap-baseline
+    runs-on: ubuntu-latest
+    concurrency:
+      group: zap
+      cancel-in-progress: false
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      checks: read
+    steps:
+      - name: Wait for Cloudflare deploy of this commit
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          for _ in $(seq 1 60); do
+            read -r status conclusion < <(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug == "cloudflare-workers-and-pages")][0] | "\(.status // "none") \(.conclusion // "none")"')
+            echo "Workers Builds: $status $conclusion"
+            if [ "$status" = completed ]; then
+              [ "$conclusion" = success ] || { echo "::error::Cloudflare deploy did not succeed"; exit 1; }
+              sleep 30
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Timed out waiting for Cloudflare deploy"; exit 1
+      - name: ZAP baseline scan (passive only)
+        env:
+          # ghcr.io/zaproxy/zaproxy:stable, pinned 25 Dec 2026
+          ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+          TARGET: https://maehia.com
+        run: |
+          mkdir -p zap && chmod a+rwx zap
+          # Exit codes: 0 clean, 1 FAIL rule hit, 2 warnings only, 3 error.
+          # -I: warnings do not fail the job; anything else does.
+          set +e
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t "$TARGET" -m 2 -I -s -r report.html -w report.md -J report.json
+          rc=$?
+          set -e
+          {
+            echo "### ZAP baseline: $TARGET (exit $rc)"
+            if [ -f zap/report.json ]; then
+              jq -r '[.site[].alerts[]] | if length == 0 then "No alerts." else
+                (["| Risk | Alert | URLs |", "| --- | --- | --- |"] + map("| \(.riskdesc) | \(.name) | \(.count) |")) | .[] end' zap/report.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-baseline-report
+          path: zap/report.*
+          if-no-files-found: ignore
+          retention-days: 30
