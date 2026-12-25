@@ -429,3 +429,6 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 .article .spot .spot-meta{margin-top:2px;font-size:15px;color:var(--muted)}
 .spot-go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 @media (max-width:760px){.fit{grid-template-columns:minmax(0,1fr)}.article .spots>li{flex-direction:column}.article .spots figure{flex:none;width:100%;aspect-ratio:16/9;min-height:0}.spot{padding:14px 16px 16px}.spot-go .btn{flex:1 1 auto}}
+
+/* Map button inside a card's facts */
+.card-facts .btn{margin-top:8px;align-self:flex-start}
