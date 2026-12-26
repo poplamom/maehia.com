@@ -456,3 +456,7 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 
 /* Map button inside a card's facts */
 .card-facts .btn{margin-top:8px;align-self:flex-start}
+/* One-day plan: stops with a sentence each, and the fee card */
+.stops b{font-size:18px;line-height:1.4}.stops p{margin:2px 0 0;font-size:16px;line-height:1.6}.stops time{font-size:15px;color:var(--muted)}.stop-map{white-space:nowrap}
+.day-list dl.fees div{grid-template-columns:minmax(0,1fr) max-content}
+@media (max-width:760px){.timeline.stops li{grid-template-columns:48px 14px minmax(0,1fr);gap:10px}}
