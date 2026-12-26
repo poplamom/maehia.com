@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Daily Search Console data for the 09:05 search report and the keyword
 // tracker, read with the same read-only service account as gsc-monthly.mjs
+// The workflows that run this live in the private repo poplamom/maehia-search-data.
 // (GSC_SERVICE_ACCOUNT_KEY). Lets the daily run work without a browser.
 //   mtd:      the 1st of yesterday's month .. yesterday (on the 1st: all of last month)
 //             -> totals, pages, queries, days (report sections 1-4)
