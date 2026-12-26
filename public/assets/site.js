@@ -37,7 +37,39 @@
     s.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     s.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
     s.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+    var all = s.querySelector('.see-all');
+    if (all && window.HTMLDialogElement) viewer(all, imgs, p, n);
   });
+  // All photos of a place, full screen. Opens from the button or, on wide screens, from a photo.
+  function viewer(all, imgs, prev, next) {
+    var d, pic, cap, k = 0, x0 = null;
+    function show(n) {
+      k = (n + imgs.length) % imgs.length;
+      var im = imgs[k], set = im.getAttribute('srcset');
+      pic.src = im.dataset.src || (set ? set.split(', ').pop().split(' ')[0] : im.src);
+      pic.alt = im.alt; pic.referrerPolicy = im.referrerPolicy;
+      cap.textContent = (k + 1) + ' / ' + imgs.length + (im.dataset.cap ? ' · ' + im.dataset.cap : '');
+    }
+    function open(n) {
+      if (!d) {
+        d = document.createElement('dialog'); d.className = 'viewer'; d.setAttribute('aria-label', all.textContent);
+        pic = document.createElement('img'); cap = document.createElement('p'); cap.setAttribute('aria-live', 'polite');
+        var x = document.createElement('button'), a = prev.cloneNode(true), b = next.cloneNode(true);
+        x.type = 'button'; x.className = 'see-all'; x.textContent = all.dataset.close;
+        x.onclick = function () { d.close(); };
+        a.onclick = function () { show(k - 1); }; b.onclick = function () { show(k + 1); };
+        [x, pic, a, b, cap].forEach(function (el) { d.appendChild(el); });
+        d.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(k + 1); if (e.key === 'ArrowLeft') show(k - 1); });
+        d.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+        d.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(k + (dx < 0 ? 1 : -1)); x0 = null; });
+        document.body.appendChild(d);
+      }
+      show(n); d.showModal();
+    }
+    all.hidden = false;
+    all.onclick = function () { open(0); };
+    imgs.forEach(function (im, n) { im.addEventListener('click', function () { if (matchMedia('(min-width:761px)').matches) open(n); }); });
+  }
   var smooth = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   // Current section: bring it into view when the menu scrolls sideways on phones
   var now = document.querySelector('.links [aria-current]');
