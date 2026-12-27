@@ -2,5 +2,5 @@
 3a3997d41ae977f48b409eefbfd9657f761ee3d1:scripts/security-report.sh:curl-auth-user:39
 3a3997d41ae977f48b409eefbfd9657f761ee3d1:scripts/security-report.sh:curl-auth-user:40
 524c5db6be9ccc8c7abad4061ec3888b05c80d37:.gitleaksignore:curl-auth-user:1
-# Google Maps browser key, public by design: every visitor sees it. Limited to https://maehia.com/*, two APIs and a daily cap. Owner's OK 27 Dec 2026.
+# Google Maps browser key, limited to https://maehia.com/* and a daily cap. Removed from the code on 27 Dec 2026, still in the history. Owner's OK 27 Dec 2026.
 src/google-photo.js:gcp-api-key:6
