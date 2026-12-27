@@ -460,3 +460,5 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 .stops b{font-size:18px;line-height:1.4}.stops p{margin:2px 0 0;font-size:16px;line-height:1.6}.stops time{font-size:15px;color:var(--muted)}.stop-map{white-space:nowrap}
 .day-list dl.fees div{grid-template-columns:minmax(0,1fr) max-content}
 @media (max-width:760px){.timeline.stops li{grid-template-columns:48px 14px minmax(0,1fr);gap:10px}}
+/* Phones: small text links (breadcrumbs, map links under a map) get a tap area of at least 24px, WCAG 2.5.8 */
+@media (max-width:760px){.crumbs a,nav[aria-label="Breadcrumb"] a,.is-a82ad50 a{display:inline-flex;align-items:center;min-height:24px}}
