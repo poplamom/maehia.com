@@ -169,6 +169,8 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll('[data-mapcat]')), msg = document.getElementById('map-msg'), wide = document.getElementById('map-wide');
   var card = document.getElementById('mcard'), failed = msg.textContent, tiles = false, broken = false, on = {}, icons = {}, chosen = null, out = false, extra = null, shown = [];
   var map = L.map(el, { scrollWheelZoom: false, maxZoom: TOP }), layer = L.layerGroup().addTo(map);
+  // Zoom buttons and the province button: over the map on wide screens, a bar under it on phones so they never cover a pin.
+  document.getElementById('map-bar').prepend(map.zoomControl.getContainer());
   function cats() { return Object.keys(on).filter(function (c) { return on[c]; }); }
   function note() {
     var t = !cats().length ? D.ui.none : broken && !tiles ? failed : '';
@@ -265,6 +267,10 @@
     var right = low ? box.width - 30 : c.left - box.left - 34, bottom = low ? c.top - box.top - 14 : box.height - 14, dx = 0, dy = 0;
     if (q.x > right && (low || q.y < c.bottom - box.top + 60)) dx = q.x - right; else if (q.x < 30) dx = q.x - 30;
     if (q.y > bottom) dy = q.y - bottom; else if (q.y < 60) dy = q.y - 60;
+    [map.zoomControl.getContainer(), wide].forEach(function (e) {
+      var o = e.getBoundingClientRect(), x = q.x - dx + box.left, y = q.y - dy + box.top;
+      if (x - 24 < o.right && x + 24 > o.left && y - 42 < o.bottom && y > o.top) dx -= o.right + 26 - x;
+    });
     if (dx || dy) map.panBy([dx, dy]);
   }
   card.querySelector('.x').onclick = function () { hide(true); };
