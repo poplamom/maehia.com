@@ -162,51 +162,150 @@
       document.querySelectorAll('[data-route]').forEach(function (r) { r.hidden = r.dataset.route !== b.dataset.tab; });
     };
   });
-  // Big map
-  var md = document.getElementById('map-data'), D = window.MAP_DATA || (md && JSON.parse(md.textContent)), el = document.getElementById('map');
-  if (!D || !el || !window.L) return;
-  var L = window.L, map = L.map(el, { scrollWheelZoom: false }).setView([18.775, 98.96], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map);
-  L.polygon(D.area, { color: '#2f8f57', weight: 2, dashArray: '6 6', fillColor: '#6cc08a', fillOpacity: .12 }).bindTooltip(D.areaLabel, { sticky: true }).addTo(map);
-  // Built as DOM nodes (no style="" in HTML) so the CSP can omit 'unsafe-inline'; the colour is set through CSSOM.
-  function pin(bg, txt) {
+  // Map of Chiang Mai (/map/). Pins, texts and links are in #map-data, built by scripts/map-data.mjs.
+  var md = document.getElementById('map-data'), el = document.getElementById('map'), L = window.L;
+  if (!md || !el || !L) return;
+  var D = JSON.parse(md.textContent), CITY = [[18.735, 98.915], [18.815, 99.010]], TOP = 18, NEAR = 44;
+  var chips = Array.prototype.slice.call(document.querySelectorAll('[data-mapcat]')), msg = document.getElementById('map-msg'), wide = document.getElementById('map-wide');
+  var card = document.getElementById('mcard'), failed = msg.textContent, tiles = false, broken = false, on = {}, icons = {}, chosen = null, out = false, extra = null, shown = [];
+  var map = L.map(el, { scrollWheelZoom: false, maxZoom: TOP }), layer = L.layerGroup().addTo(map);
+  function cats() { return Object.keys(on).filter(function (c) { return on[c]; }); }
+  function note() {
+    var t = !cats().length ? D.ui.none : broken && !tiles ? failed : '';
+    msg.hidden = !t; if (msg.textContent !== t) msg.textContent = t;
+  }
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: TOP, attribution: '© OpenStreetMap' })
+    .on('tileload', function () { tiles = true; note(); }).on('tileerror', function () { broken = true; note(); }).addTo(map);
+
+  // Coming back from a place page: the same categories and the same view as before.
+  function saved() {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || (nav.type !== 'back_forward' && nav.type !== 'reload')) return null;
+    try { return JSON.parse(sessionStorage.getItem('map')); } catch (e) { return null; }
+  }
+  function save() {
+    var c = map.getCenter();
+    try { sessionStorage.setItem('map', JSON.stringify({ cats: cats(), at: [c.lat, c.lng], zoom: map.getZoom(), out: out })); } catch (e) { /* storage off: the map starts afresh */ }
+  }
+
+  // Pins are built as DOM nodes, coloured by class, so the CSP can omit 'unsafe-inline'.
+  function pin(cat, letter) {
     var w = document.createElement('div'), d = document.createElement('div'), t = document.createElement('div');
-    d.className = 'pin-drop'; d.style.background = bg; t.className = 'pin-label'; t.textContent = txt;
+    d.className = 'pin-drop'; t.className = 'pin-label';
+    if (letter) t.textContent = letter; else t.appendChild(icons[cat].cloneNode(true));
     w.appendChild(d); w.appendChild(t);
-    return L.divIcon({ className: '', iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32], html: w });
+    return L.divIcon({ className: 'pin pin-' + (cat || 'point'), iconSize: [44, 44], iconAnchor: [22, 40], popupAnchor: [0, -36], html: w });
   }
-  var layer = L.layerGroup().addTo(map), card = document.getElementById('mcard'), route = null, marks = {};
+  // Leaflet makes a marker focusable but does not answer Enter or Space.
+  function label(m, text) {
+    var e = m.getElement(); e.setAttribute('aria-label', text);
+    e.addEventListener('keydown', function (k) { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); m.fire('click'); } });
+    return m;
+  }
+
+  // Join pins that would sit closer than a fingertip, nearest pair first, until none do.
+  function groups(list, zoom) {
+    var g = list.map(function (p) { var q = map.project(p.ll, zoom); return { x: q.x, y: q.y, pins: [p] }; });
+    for (;;) {
+      var best = NEAR, a = -1, b = -1;
+      for (var i = 0; i < g.length; i++) for (var j = i + 1; j < g.length; j++) {
+        var r = Math.sqrt(Math.pow(g[i].x - g[j].x, 2) + Math.pow(g[i].y - g[j].y, 2));
+        if (r < best) { best = r; a = i; b = j; }
+      }
+      if (a < 0) return g;
+      var A = g[a], B = g[b], n = A.pins.length, m = B.pins.length;
+      g.splice(b, 1); g[a] = { x: (A.x * n + B.x * m) / (n + m), y: (A.y * n + B.y * m) / (n + m), pins: A.pins.concat(B.pins) };
+    }
+  }
+  function place(p, at) {
+    var m = L.marker(at || p.ll, { icon: pin(p.cat), riseOnHover: true, zIndexOffset: p === chosen ? 1000 : 0 }).addTo(layer);
+    if (window.matchMedia('(hover: hover)').matches) m.bindTooltip(p.name, { direction: 'top', offset: [0, -36] });
+    label(m, p.name + ', ' + D.cats[p.cat]).on('click', function () { show(p); });
+    if (p === chosen) m.getElement().classList.add('on');
+    shown.push({ pin: p, mark: m });
+  }
+  function draw() {
+    var zoom = map.getZoom(), alone = [chosen, extra && extra.goal].filter(function (p, i, a) { return p && a.indexOf(p) === i; });
+    layer.clearLayers(); shown = [];
+    alone.forEach(function (p) { place(p); });
+    groups(D.pins.filter(function (p) { return on[p.cat] && alone.indexOf(p) < 0; }), zoom).forEach(function (g) {
+      var n = g.pins.length;
+      if (n === 1) return place(g.pins[0]);
+      var at = map.unproject([g.x, g.y], zoom);
+      if (zoom >= TOP) {
+        // Cannot zoom further: spread them on a ring around the spot.
+        var r = Math.max(26, NEAR * n / 6);
+        return g.pins.forEach(function (p, i) {
+          var to = map.unproject([g.x + r * Math.cos(2 * Math.PI * i / n), g.y + r * Math.sin(2 * Math.PI * i / n)], zoom);
+          L.polyline([at, to], { color: '#1f2a22', weight: 1, interactive: false }).addTo(layer); place(p, to);
+        });
+      }
+      var c = document.createElement('div'); c.textContent = n;
+      var m = L.marker(at, { icon: L.divIcon({ className: 'pins', iconSize: [44, 44], html: c }) }).addTo(layer);
+      label(m, D.ui.many.replace('{n}', n)).on('click', function () {
+        var b = L.latLngBounds(g.pins.map(function (p) { return p.ll; }));
+        map.setView(b.getCenter(), Math.min(TOP, Math.max(zoom + 1, map.getBoundsZoom(b, false, [50, 50]))));
+        el.focus({ preventScroll: true });
+      });
+    });
+  }
+
+  function hide(back) {
+    var was = chosen; if (!was) return;
+    chosen = null; card.hidden = true; draw();
+    if (back) { var s = shown.filter(function (x) { return x.pin === was; })[0]; (s ? s.mark.getElement() : el).focus({ preventScroll: true }); }
+  }
   function show(p) {
-    card.querySelector('.mimg img').src = p.img; card.querySelector('.mimg img').alt = p.name;
-    card.querySelector('.tag').textContent = p.cat; card.querySelector('b').textContent = p.name;
-    card.querySelector('.card-text').textContent = p.short; card.querySelector('a').href = p.url;
-    card.querySelector('[data-zoom]').onclick = function () { map.setView(p.ll, 16); };
-    card.classList.add('on');
-    Object.keys(marks).forEach(function (k) { marks[k].setIcon(pin(k === p.id ? '#154026' : '#2f8f57', '•')); });
+    var img = card.querySelector('img'), links = card.querySelectorAll('a');
+    chosen = p; img.src = p.img; card.querySelector('.mcat').textContent = [D.cats[p.cat], p.note].filter(Boolean).join(' · ');
+    card.querySelector('b').textContent = p.name; card.querySelector('.card-text').textContent = p.text;
+    links[0].href = p.url; links[1].href = p.go; card.hidden = false; draw(); card.focus({ preventScroll: true });
+    // Move the map only as far as needed for the pin to clear the card and the edges.
+    var box = el.getBoundingClientRect(), c = card.getBoundingClientRect(), q = map.latLngToContainerPoint(p.ll), low = c.width > box.width * .6;
+    var right = low ? box.width - 30 : c.left - box.left - 34, bottom = low ? c.top - box.top - 14 : box.height - 14, dx = 0, dy = 0;
+    if (q.x > right && (low || q.y < c.bottom - box.top + 60)) dx = q.x - right; else if (q.x < 30) dx = q.x - 30;
+    if (q.y > bottom) dy = q.y - bottom; else if (q.y < 60) dy = q.y - 60;
+    if (dx || dy) map.panBy([dx, dy]);
   }
-  card.querySelector('.x').onclick = function () { card.classList.remove('on'); };
-  function draw(cat) {
-    layer.clearLayers(); marks = {}; var b = [];
-    if (cat === 'all' || cat === 'lm') D.landmarks.forEach(function (l, i) {
-      L.marker(l.ll, { icon: pin('#1f2a22', String.fromCharCode(65 + i)) }).bindTooltip(l.name, { direction: 'top', offset: [0, -30] }).bindPopup('<b>' + l.name + '</b><br>' + l.info).addTo(layer); b.push(l.ll);
-    });
-    D.places.forEach(function (p) {
-      // A place shows under its main category and under any extra ones listed in p.also.
-      if (cat !== 'all' && p.catId !== cat && (p.also || []).indexOf(cat) < 0) return;
-      var m = L.marker(p.ll, { icon: pin('#2f8f57', '•'), riseOnHover: true }).addTo(layer);
-      m.on('mouseover', function () { show(p); }); m.on('click', function () { show(p); }); marks[p.id] = m; b.push(p.ll);
-    });
-    if (b.length) map.fitBounds(b.concat(D.area), { padding: [30, 30] });
+  card.querySelector('.x').onclick = function () { hide(true); };
+  card.parentNode.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(true); });
+
+  function view(far) {
+    out = far; wide.textContent = far ? D.ui.city : D.ui.all;
   }
-  draw('all');
-  document.querySelectorAll('[data-mapcat]').forEach(function (btn) {
-    btn.onclick = function () { document.querySelectorAll('[data-mapcat]').forEach(function (x) { x.setAttribute('aria-pressed', x === btn); }); card.classList.remove('on'); draw(btn.dataset.mapcat); };
-  });
+  wide.onclick = function () {
+    var far = !out, list = D.pins.filter(function (p) { return on[p.cat]; });
+    clear(); hide();
+    map.fitBounds(far && list.length ? L.latLngBounds(list.map(function (p) { return p.ll; })) : CITY, far ? { padding: [30, 44] } : {});
+    view(far);
+  };
+  wide.hidden = false;
+
+  // "Show on map" on the cards about getting to Mae Hia: that start point, the line and the area.
+  function clear() { if (extra) { extra.layer.remove(); extra = null; } }
   document.querySelectorAll('[data-focus]').forEach(function (btn) {
     btn.onclick = function () {
-      var l = D.landmarks[+btn.dataset.focus]; map.fitBounds([l.ll, D.center], { padding: [60, 60] });
-      if (route) route.remove(); route = L.polyline([l.ll, D.center], { color: '#1d5a35', weight: 3, dashArray: '2 8' }).addTo(map);
-      el.scrollIntoView({ behavior: smooth });
+      var i = +btn.dataset.focus, l = D.landmarks[i], goal = D.pins.filter(function (p) { return p.url === D.center; })[0], g = L.layerGroup(), info = document.createElement('div'), b = document.createElement('b');
+      clear(); hide(); extra = { layer: g, goal: goal };
+      L.polygon(D.area, { color: '#2f8f57', weight: 2, dashArray: '6 6', fillColor: '#6cc08a', fillOpacity: .12 }).bindTooltip(D.areaLabel, { sticky: true }).addTo(g);
+      L.polyline([l.ll, goal.ll], { color: '#1d5a35', weight: 3, dashArray: '2 8' }).addTo(g);
+      b.textContent = l.name; info.appendChild(b); l.info.forEach(function (t) { info.appendChild(document.createElement('br')); info.appendChild(document.createTextNode(t)); });
+      g.addTo(map); label(L.marker(l.ll, { icon: pin('', String.fromCharCode(65 + i)), zIndexOffset: 900 }).bindPopup(info).addTo(g), l.name);
+      map.fitBounds([l.ll, goal.ll], { padding: [60, 60] }); view(false); draw();
+      el.scrollIntoView({ behavior: smooth, block: 'center' });
     };
   });
+
+  var before = saved();
+  chips.forEach(function (b) {
+    var c = b.dataset.mapcat; icons[c] = b.querySelector('svg');
+    on[c] = before ? before.cats.indexOf(c) >= 0 : b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', on[c]);
+    b.onclick = function () {
+      on[c] = !on[c]; b.setAttribute('aria-pressed', on[c]);
+      if (chosen && !on[chosen.cat]) hide(); else draw();
+      note(); save();
+    };
+  });
+  if (before) { map.setView(before.at, before.zoom); view(before.out); } else map.fitBounds(CITY);
+  map.on('zoomend', draw).on('moveend', save); note(); draw();
 })();

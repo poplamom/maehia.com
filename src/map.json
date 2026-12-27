@@ -1,0 +1,360 @@
+{
+ "cats": {
+  "places": {
+   "th": "ที่เที่ยว",
+   "en": "Places",
+   "zh": "景点",
+   "ja": "観光スポット",
+   "ru": "Места"
+  },
+  "food": {
+   "th": "ร้านอาหาร",
+   "en": "Restaurants",
+   "zh": "餐厅",
+   "ja": "レストラン",
+   "ru": "Рестораны"
+  },
+  "cafe": {
+   "th": "คาเฟ่",
+   "en": "Cafes",
+   "zh": "咖啡馆",
+   "ja": "カフェ",
+   "ru": "Кафе"
+  },
+  "stay": {
+   "th": "ที่พัก",
+   "en": "Stay",
+   "zh": "住宿",
+   "ja": "ホテル・宿",
+   "ru": "Где жить"
+  }
+ },
+ "ui": {
+  "all": {
+   "th": "ดูทั้งจังหวัด",
+   "en": "See whole province",
+   "zh": "查看全府",
+   "ja": "県全体を見る",
+   "ru": "Вся провинция"
+  },
+  "city": {
+   "th": "กลับเข้าเมือง",
+   "en": "Back to the city",
+   "zh": "回到市区",
+   "ja": "市内に戻る",
+   "ru": "Вернуться в город"
+  },
+  "none": {
+   "th": "เลือกอย่างน้อยหนึ่งหมวด",
+   "en": "Choose at least one category",
+   "zh": "请至少选择一个类别",
+   "ja": "カテゴリーを1つ以上選んでください",
+   "ru": "Выберите хотя бы одну категорию"
+  },
+  "many": {
+   "th": "{n} แห่ง แตะเพื่อซูม",
+   "en": "{n} places, tap to zoom in",
+   "zh": "{n} 个地点，点击放大",
+   "ja": "{n}件、タップで拡大",
+   "ru": "Мест: {n}. Нажмите, чтобы приблизить"
+  }
+ },
+ "groups": [
+  {
+   "name": {
+    "th": "ในเมืองและดอยสุเทพ",
+    "en": "City and Doi Suthep",
+    "zh": "市区与素贴山",
+    "ja": "市内とドイステープ",
+    "ru": "Город и Дой Сутхеп"
+   },
+   "pages": [
+    "/chiang-mai/places/doi-suthep/",
+    "/chiang-mai/places/wat-chedi-luang/",
+    "/chiang-mai/places/wat-phra-singh/",
+    "/chiang-mai/places/wat-phan-tao/",
+    "/chiang-mai/places/wat-umong/",
+    "/chiang-mai/places/wat-pha-lat/",
+    "/chiang-mai/places/doi-pui/",
+    "/chiang-mai-convention-centre/"
+   ]
+  },
+  {
+   "name": {
+    "th": "แม่เหียะและหางดง",
+    "en": "Mae Hia and Hang Dong",
+    "zh": "湄希亚与杭东",
+    "ja": "メーヒアとハンドン",
+    "ru": "Мае Хиа и Ханг Донг"
+   },
+   "pages": [
+    "/wat-phra-that-doi-kham/",
+    "/royal-park-rajapruek/",
+    "/chiang-mai-night-safari/",
+    "/liang-dong-ritual-ground/",
+    "/mae-hia-rice-fields/",
+    "/mae-hia-community-market/",
+    "/chiang-mai/places/wat-ton-kwen/",
+    "/chiang-mai/places/baan-tawai/"
+   ]
+  },
+  {
+   "name": {
+    "th": "นอกเมือง",
+    "en": "Outside the city",
+    "zh": "市区以外",
+    "ja": "郊外",
+    "ru": "За городом"
+   },
+   "pages": [
+    "/chiang-mai/places/doi-inthanon/",
+    "/chiang-mai/places/kew-mae-pan/",
+    "/chiang-mai/places/ang-ka/",
+    "/chiang-mai/places/pha-dok-siao/",
+    "/chiang-mai/places/siriphum-waterfall/",
+    "/chiang-mai/places/pha-ngaem-luang/",
+    "/chiang-mai/places/wat-phra-that-si-chom-thong/",
+    "/chiang-mai/places/bo-sang-umbrella-village/",
+    "/chiang-mai/places/san-kamphaeng-hot-springs/",
+    "/chiang-mai/places/doi-luang-chiang-dao/",
+    "/chiang-mai/places/doi-mon-jong/"
+   ]
+  }
+ ],
+ "extra": {
+  "/liang-dong-ritual-ground/": {
+   "th": {
+    "name": "ลานพิธีเลี้ยงดง ปู่แสะย่าแสะ",
+    "text": "พื้นที่พิธีกรรมบูชาผีบรรพบุรุษของชาวลัวะ ตีนดอยคำ",
+    "img": "/img/pusae-640.webp"
+   },
+   "en": {
+    "name": "Liang Dong Ritual Ground (Pu Sae Ya Sae)",
+    "text": "Lua ancestor-spirit ritual site at the foot of Doi Kham",
+    "img": "/img/pusae-640.webp"
+   },
+   "zh": {
+    "name": "祭祖仪式场（布赛雅赛）",
+    "text": "多坎山脚下拉瓦族祭祀祖灵之地",
+    "img": "/img/pusae-640.webp"
+   },
+   "ja": {
+    "name": "リアンドン儀式場（プーセー・ヤーセー）",
+    "text": "ドイカム山麓にあるルア族の祖霊祭祀の場",
+    "img": "/img/pusae-640.webp"
+   },
+   "ru": {
+    "name": "Место обряда Лианг Донг (Пу Сэ и Я Сэ)",
+    "text": "Место почитания духов предков народа лава у Дой Кхам",
+    "img": "/img/pusae-640.webp"
+   }
+  },
+  "/chiang-mai-convention-centre/": {
+   "th": {
+    "name": "ศูนย์ประชุมและแสดงสินค้านานาชาติฯ",
+    "text": "สถานที่จัดงานแสดงสินค้า คอนเสิร์ต และอีเวนต์ระดับนานาชาติ",
+    "img": "/img/convention-640.webp"
+   },
+   "en": {
+    "name": "Chiang Mai International Exhibition and Convention Centre",
+    "text": "Venue for trade fairs, concerts and international events",
+    "img": "/img/convention-640.webp"
+   },
+   "zh": {
+    "name": "清迈国际会展中心",
+    "text": "举办展销会、演唱会和国际活动的场馆",
+    "img": "/img/convention-640.webp"
+   },
+   "ja": {
+    "name": "チェンマイ国際展示会議場",
+    "text": "見本市・コンサート・国際イベントの会場",
+    "img": "/img/convention-640.webp"
+   },
+   "ru": {
+    "name": "Международный выставочный центр Чиангмая",
+    "text": "Площадка для ярмарок, концертов и международных событий",
+    "img": "/img/convention-640.webp"
+   }
+  }
+ },
+ "center": "/royal-park-rajapruek/",
+ "area": [
+  [18.772, 98.905],
+  [18.77, 98.935],
+  [18.762, 98.952],
+  [18.748, 98.958],
+  [18.728, 98.95],
+  [18.722, 98.93],
+  [18.728, 98.908],
+  [18.748, 98.9]
+ ],
+ "areaLabel": {
+  "th": "ต.แม่เหียะ (ขอบเขตโดยประมาณ)",
+  "en": "Mae Hia subdistrict (approximate boundary)",
+  "zh": "湄希亚镇（大致范围）",
+  "ja": "メーヒア地区（おおよその範囲）",
+  "ru": "Мае Хиа (примерные границы)"
+ },
+ "landmarks": [
+  {
+   "ll": [18.7668, 98.9626],
+   "name": {
+    "th": "สนามบินนานาชาติเชียงใหม่",
+    "en": "Chiang Mai International Airport",
+    "zh": "清迈国际机场",
+    "ja": "チェンマイ国際空港",
+    "ru": "Аэропорт Чиангмая"
+   },
+   "info": {
+    "th": [
+     "~5 กม. (เส้นตรง)",
+     "ใกล้ที่สุด ใช้ถนนวงแหวนรอบกลาง (ถ.สมโภชเชียงใหม่ 700 ปี) ลงใต้"
+    ],
+    "en": [
+     "~5 km (straight line)",
+     "Closest. Head south on the Middle Ring Road."
+    ],
+    "zh": [
+     "~5 公里（直线距离）",
+     "最近。沿中环路向南行驶。"
+    ],
+    "ja": [
+     "~5 km（直線距離）",
+     "最寄り。中環状道路を南へ。"
+    ],
+    "ru": [
+     "~5 км (по прямой)",
+     "Ближе всего. На юг по Среднему кольцу."
+    ]
+   }
+  },
+  {
+   "ll": [18.7877, 98.9933],
+   "name": {
+    "th": "ประตูท่าแพ (คูเมือง)",
+    "en": "Tha Phae Gate (Old City)",
+    "zh": "塔佩门（古城）",
+    "ja": "ターペー門（旧市街）",
+    "ru": "Ворота Тхапэ (Старый город)"
+   },
+   "info": {
+    "th": [
+     "~9 กม. (เส้นตรง)",
+     "ออกทางประตูสวนปรุง ใช้ถนนเชียงใหม่–หางดง (108)"
+    ],
+    "en": [
+     "~9 km (straight line)",
+     "Leave via Suan Prung Gate, take Chiang Mai–Hang Dong Rd (108)."
+    ],
+    "zh": [
+     "~9 公里（直线距离）",
+     "从松巴隆门出城，走清迈–杭东公路（108号）。"
+    ],
+    "ja": [
+     "~9 km（直線距離）",
+     "スアンプルン門から出てチェンマイ–ハンドン道路（108号）へ。"
+    ],
+    "ru": [
+     "~9 км (по прямой)",
+     "Через ворота Суан Прунг на трассу 108."
+    ]
+   }
+  },
+  {
+   "ll": [18.799, 98.968],
+   "name": {
+    "th": "ถนนนิมมานเหมินท์",
+    "en": "Nimmanhaemin Road",
+    "zh": "宁曼路",
+    "ja": "ニマンヘミン通り",
+    "ru": "Улица Ниммана"
+   },
+   "info": {
+    "th": [
+     "~7 กม. (เส้นตรง)",
+     "ลงใต้ตามถนนคลองชลประทานถึงแม่เหียะ"
+    ],
+    "en": [
+     "~7 km (straight line)",
+     "Go south along Canal Road to Mae Hia."
+    ],
+    "zh": [
+     "~7 公里（直线距离）",
+     "沿运河路向南至湄希亚。"
+    ],
+    "ja": [
+     "~7 km（直線距離）",
+     "運河沿いの道を南へ。"
+    ],
+    "ru": [
+     "~7 км (по прямой)",
+     "На юг по Canal Road до Мае Хиа."
+    ]
+   }
+  },
+  {
+   "ll": [18.8036, 99.0156],
+   "name": {
+    "th": "สถานีขนส่งอาเขต",
+    "en": "Arcade Bus Terminal",
+    "zh": "阿开汽车站",
+    "ja": "アーケード・バスターミナル",
+    "ru": "Автовокзал Аркейд"
+   },
+   "info": {
+    "th": [
+     "~11 กม. (เส้นตรง)",
+     "ใช้ถนนซุปเปอร์ไฮเวย์ แล้วต่อวงแหวนรอบกลาง"
+    ],
+    "en": [
+     "~11 km (straight line)",
+     "Take the Superhighway, then the Middle Ring Road."
+    ],
+    "zh": [
+     "~11 公里（直线距离）",
+     "走超级公路，再转中环路。"
+    ],
+    "ja": [
+     "~11 km（直線距離）",
+     "スーパーハイウェイから中環状道路へ。"
+    ],
+    "ru": [
+     "~11 км (по прямой)",
+     "По Супершоссе, затем Среднее кольцо."
+    ]
+   }
+  },
+  {
+   "ll": [18.7853, 99.0167],
+   "name": {
+    "th": "สถานีรถไฟเชียงใหม่",
+    "en": "Chiang Mai Railway Station",
+    "zh": "清迈火车站",
+    "ja": "チェンマイ駅",
+    "ru": "Ж/д вокзал Чиангмая"
+   },
+   "info": {
+    "th": [
+     "~11 กม. (เส้นตรง)",
+     "ข้ามแม่น้ำปิง ผ่านตัวเมือง แล้วใช้ถนน 108"
+    ],
+    "en": [
+     "~11 km (straight line)",
+     "Cross the Ping River and the city, then Road 108."
+    ],
+    "zh": [
+     "~11 公里（直线距离）",
+     "过滨河穿城，再走108号公路。"
+    ],
+    "ja": [
+     "~11 km（直線距離）",
+     "ピン川を渡り市内を抜け、108号線へ。"
+    ],
+    "ru": [
+     "~11 км (по прямой)",
+     "Через реку Пинг и город, затем трасса 108."
+    ]
+   }
+  }
+ ]
+}

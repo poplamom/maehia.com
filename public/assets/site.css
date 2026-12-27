@@ -82,12 +82,6 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .scount{position:absolute;right:12px;top:12px;font-size:12px;padding:3px 8px;border-radius:6px;background:rgba(31,42,34,.55);color:#f6f4ec;white-space:nowrap}
 .mapbox{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--tint);box-shadow:var(--sh-sm)}
 .mapbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.bigmap{position:relative;height:min(72vh,640px);min-height:420px;border-radius:14px;overflow:hidden;background:var(--tint);box-shadow:var(--sh-md)}
-#map{position:absolute;inset:0}
-.mcard{position:absolute;z-index:500;right:14px;top:14px;width:min(320px,calc(100% - 28px));border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-lg);display:none}
-.mcard.on{display:block}.mcard .mimg{position:relative;aspect-ratio:16/10;background:var(--tint)}
-.mcard .mbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
-.mcard .x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:none;background:rgba(31,42,34,.5);color:#f6f4ec;cursor:pointer}
 .article h1{font-size:clamp(30px,4.4vw,46px)}
 .article h2{font-size:24px;margin-top:1.6em}
 .article figure{margin:1.2em 0;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/9;background:var(--tint)}
@@ -166,8 +160,6 @@ a.card:hover{box-shadow:var(--sh-md);transform:translateY(-2px);color:var(--text
 .lang-hint{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;background:var(--accent-l);color:var(--accent-dd);font-size:14px;border-bottom:1px solid var(--accent-m)}
 .lang-hint a{color:var(--accent-d);font-weight:600}
 .lang-hint button{border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
-.pin-drop{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.25);border:2px solid #fdfcf7}
-.pin-label{position:absolute;top:0;left:0;width:30px;height:30px;display:grid;place-items:center;color:#fdfcf7;font:600 12px system-ui}
 
 /* Map and directions buttons in the facts box, map links in guides */
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.go .btn{flex:1 1 120px;min-height:44px;padding-top:6px;padding-bottom:6px;white-space:normal;text-align:center}
@@ -462,3 +454,32 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 @media (max-width:760px){.timeline.stops li{grid-template-columns:48px 14px minmax(0,1fr);gap:10px}}
 /* Phones: small text links (breadcrumbs, map links under a map) get a tap area of at least 24px, WCAG 2.5.8 */
 @media (max-width:760px){.crumbs a,nav[aria-label="Breadcrumb"] a,.is-a82ad50 a{display:inline-flex;align-items:center;min-height:24px}}
+
+/* Map of Chiang Mai (/map/): category buttons, pins with a symbol, a card for the chosen pin, the same places as a folded list */
+.map-page{padding-top:20px;padding-bottom:56px}.map-head h1{font-size:clamp(30px,3.6vw,44px);margin:6px 0 4px}.map-head p{margin:0}
+.map-cats{flex-wrap:wrap;overflow:visible;padding:0;margin:14px 0}.map-cats .pill{gap:7px}
+.bigmap{position:relative;isolation:isolate;height:clamp(420px,calc(100svh - 330px),640px);border-radius:var(--r-lg);overflow:hidden;background:var(--tint);box-shadow:var(--sh-md)}
+#map{position:absolute;inset:0}#map:focus-visible{outline:3px solid var(--accent-d);outline-offset:-3px}
+#map .leaflet-bar a{width:44px;height:44px;line-height:44px}
+.map-msg{position:absolute;z-index:600;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 48px);margin:0;padding:10px 16px;border-radius:var(--r);background:var(--surface);box-shadow:var(--sh-md);text-align:center}.map-msg[hidden]{display:none}
+.map-wide{position:absolute;z-index:500;left:10px;bottom:10px;min-height:44px;background:var(--surface);color:var(--accent-d);box-shadow:var(--sh-md)}.map-wide[hidden]{display:none}
+.pin{background:none;border:0}.pin-places{--pin:#1d5a35}.pin-food{--pin:#9a3d12}.pin-cafe{--pin:#6b4500}.pin-stay{--pin:#1f4e8c}.pin-point{--pin:#1f2a22}
+.pin-drop{position:absolute;left:6px;top:2px;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--pin);border:2px solid #fdfcf7;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pin-label{position:absolute;left:6px;top:2px;width:32px;height:32px;display:grid;place-items:center;color:#fdfcf7;font-weight:600;font-size:14px}
+.pin.on .pin-drop{border-color:var(--sun);box-shadow:0 0 0 3px #1f2a22}.pin:focus-visible,.pins:focus-visible{outline:3px solid #1f2a22;outline-offset:1px;border-radius:50%}
+.pins{display:grid;place-items:center}.pins div{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#1f2a22;color:#fdfcf7;border:2px solid #fdfcf7;box-shadow:0 2px 6px rgba(0,0,0,.25);font-weight:600;font-size:15px}
+.mcard{position:absolute;z-index:700;right:14px;top:14px;width:320px;border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--sh-lg);outline:0}.mcard[hidden]{display:none}.mcard:focus-visible{outline:3px solid var(--accent-d)}
+.mcard .mimg{position:relative;aspect-ratio:16/10;background:var(--tint)}.mcard .mbody{padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.mcat{font-size:14px;color:var(--muted)}.mcard b{font-weight:500;font-size:18px;line-height:1.35}.mcard .card-text{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mgo{display:flex;gap:8px;margin-top:8px}.mgo .btn{flex:1 1 auto;min-height:44px;justify-content:center;padding:0 12px}
+.mcard .x{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;font-size:0;color:#fff}.mcard .x::before{content:"×";width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(31,42,34,.75);font-size:20px;line-height:1}
+.map-list h2,.map-maehia h2{font-size:24px;margin:0 0 10px}.map-list{margin-top:28px}.map-maehia{margin-top:44px}.map-maehia>p{max-width:44em}.map-maehia h3{font-size:19px;margin:22px 0 12px}
+.map-maehia .card button,.map-maehia .card-body a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.map-maehia .card-body{padding-bottom:6px}.map-maehia>.faint{margin-top:14px}
+.map-list details{border-top:1px solid var(--line)}.map-list details:last-child{border-bottom:1px solid var(--line)}
+.map-list summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;font-size:17px;font-weight:500;list-style:none}.map-list summary::-webkit-details-marker{display:none}.map-list summary svg{color:var(--accent-d);flex:none}.map-list summary .n{color:var(--muted);font-weight:400}
+.map-list summary::after{content:"";margin-left:auto;margin-right:6px;width:9px;height:9px;border-right:2px solid var(--accent-d);border-bottom:2px solid var(--accent-d);transform:rotate(45deg)}.map-list details[open] summary::after{transform:rotate(-135deg)}
+.map-areas{columns:3;column-gap:40px;padding:4px 0 18px}.map-areas>div{break-inside:avoid;margin-bottom:16px}.map-areas h3{font-size:15px;color:var(--muted);font-weight:500;margin:0}.map-areas ul{list-style:none;margin:0;padding:0}.map-areas a{display:flex;align-items:center;min-height:44px;padding:4px 0;box-sizing:border-box;line-height:1.35;text-underline-offset:4px;text-decoration-thickness:1px}
+@media (max-width:1000px){.map-areas{columns:2}}
+@media (max-width:760px){.map-page{padding-top:14px}.map-head h1{font-size:30px;margin-top:2px}.map-cats{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 12px;gap:6px}.map-cats .pill{justify-content:center;padding:0 8px}
+.bigmap{height:clamp(300px,calc(100svh - 400px),640px)}.map-wide{left:auto;right:10px;top:10px;bottom:auto}.map-areas{columns:1}
+.mcard{left:8px;right:8px;top:auto;bottom:22px;width:auto;display:grid;grid-template-columns:84px minmax(0,1fr)}.mcard .mimg{aspect-ratio:auto}.mcard .mbody{padding:8px 10px 10px 12px;gap:2px}.mcat{padding-right:36px;font-size:13px}.mcard b{font-size:16px;line-height:1.3;padding-right:24px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.mcard .card-text{font-size:14px;line-height:1.4}.mgo{margin-top:6px;gap:6px}.mgo .btn{padding:0 6px;font-size:15px;min-width:0}.mcard .x::before{background:var(--tint);color:var(--text)}}
