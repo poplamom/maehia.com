@@ -2,6 +2,8 @@
 // Thai pages live under public/th/ and are served at the site root (no prefix).
 // Other languages (/en/ /zh/ /ja/ /ru/), /assets/, /img/ and /credits/ are served as-is.
 
+import { hotelPhoto } from "./hotel-photo.js";
+
 const VERIFY = {
   "/google14b366cfc7e9571d.html": "google-site-verification: google14b366cfc7e9571d.html",
 };
@@ -9,7 +11,7 @@ const VERIFY = {
 // Same security headers as public/_headers, for responses the Worker builds itself.
 const CSP =
   "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; " +
-  "img-src 'self' data: https://dmc.tatdataapi.io https://*.tile.openstreetmap.org; frame-src https://www.openstreetmap.org; " +
+  "img-src 'self' data: https://dmc.tatdataapi.io https://*.tile.openstreetmap.org https://lh3.googleusercontent.com; frame-src https://www.openstreetmap.org; " +
   "connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests";
 export const SECURITY_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains",
@@ -46,6 +48,8 @@ export default {
         headers: secure({ "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" }),
       });
     }
+
+    if (path === "/hotel-photo/") return hotelPhoto(request, url, env.GOOGLE_PLACES_KEY, secure);
 
     // Old Thai switcher links were /?lang=th. The Thai homepage is served at / to everyone
     // (no language redirect, so crawlers and visitors see the same page); send them there.

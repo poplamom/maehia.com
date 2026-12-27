@@ -315,3 +315,29 @@
   if (before) { map.setView(before.at, before.zoom); view(before.out); } else map.fitBounds(CITY);
   map.on('zoomend', draw).on('moveend', save); note(); draw();
 })();
+
+// Hotel pages: show the hotel's Google Maps photo in the banner. The page's own picture stays until
+// the photo has loaded, and for good when there is none (see src/hotel-photo.js).
+(function () {
+  var slug = (location.pathname.match(/\/chiang-mai\/stay\/([^/]+)\/$/) || [])[1], fig = document.querySelector('.hero-pic');
+  if (!slug || !fig) return;
+  var a = function (href, text) {
+    var el = document.createElement('a'); el.href = href; el.target = '_blank'; el.rel = 'noopener'; el.textContent = text; el.translate = false;
+    return el;
+  };
+  var width = Math.round(fig.offsetWidth * Math.min(window.devicePixelRatio || 1, 2));
+  fetch('/hotel-photo/?h=' + slug + '&w=' + width).then(function (r) { return r.status === 200 ? r.json() : null; }).then(function (p) {
+    if (!p) return;
+    var img = new Image(), cap = document.createElement('figcaption');
+    img.referrerPolicy = 'no-referrer'; img.alt = document.querySelector('h1').textContent; img.className = 'on';
+    cap.className = 'g-credit';
+    if (p.by) {
+      var by = a(p.by.link, p.by.name);
+      if (p.by.face) { var face = new Image(20, 20); face.referrerPolicy = 'no-referrer'; face.alt = ''; face.src = p.by.face; by.prepend(face); }
+      cap.append(by);
+    }
+    cap.append(a(p.link, 'Google Maps'));
+    img.onload = function () { fig.replaceChildren(img, cap); };
+    img.src = p.src;
+  }).catch(function () {});
+})();
