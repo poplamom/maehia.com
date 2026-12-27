@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /google-photo/
 
 Sitemap: https://maehia.com/sitemap.xml
