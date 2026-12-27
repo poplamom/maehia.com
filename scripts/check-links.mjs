@@ -5,7 +5,8 @@ import { join, relative } from "node:path";
 import { route } from "../src/worker.js";
 
 const ROOT = new URL("../public/", import.meta.url).pathname;
-const VIRTUAL = new Set(["/google14b366cfc7e9571d.html"]);
+// Paths the Worker answers itself, without a file in public/.
+const VIRTUAL = new Set(["/google14b366cfc7e9571d.html", "/google-photo/"]);
 // Known, accepted exceptions ("file: href"). 404.html's canonical points at /404 (see SEO review).
 const ALLOW = new Set(["404.html: https://maehia.com/404"]);
 
