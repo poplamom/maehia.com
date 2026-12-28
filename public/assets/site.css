@@ -368,7 +368,7 @@ h1{font-size:34px}.lead{font-size:17px}.home-hero{padding-top:22px;gap:20px}.hom
 @media (max-width:760px){
 .band .pd:has(>.hero-pic){gap:14px;padding-top:0;padding-bottom:4px}.band:has(.hero-pic)+.sec{padding-top:12px!important}
 .hero-pic{--w:min(100% + 48px,105vh);order:-1;aspect-ratio:3/2;height:auto;width:var(--w);border-radius:0;margin:0 calc((100% - var(--w))/2)}
-.guide:has(.hero-pic),.narrow:has(>.guide-top>.hero-pic){padding-top:0!important}.guide-top>.hero-pic{margin:0 calc((100% - var(--w))/2) 14px}.guide-top>.hero-pic{order:-1}
+.guide:has(.hero-pic),.narrow:has(>.guide-top>.hero-pic){padding-top:0!important}.guide-top>.hero-pic{margin:0 calc((100% - var(--w))/2) 14px;aspect-ratio:3/2;border-radius:0}.guide-top>.hero-pic{order:-1}
 .shots>img:not(.on):not(:only-of-type),.shots>img:first-child:not(.on)~.cap{display:none}.shots .cap{top:0;bottom:auto;border-radius:0 0 var(--r) 0}
 .quick-facts{flex-direction:column;align-items:stretch;padding:14px 16px}.quick-facts dl{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.band .quick-facts .go{flex-direction:row}.quick-facts .go .btn{flex:1 1 auto;max-width:100%;padding-inline:12px}
 .article .shot,.narrow .shot{margin:24px -24px;border-radius:0}
@@ -487,3 +487,17 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 /* Google Maps photo in a hotel banner: author and "Google Maps" must stay readable (12-16px, white on dark) */
 .hero-pic .g-credit{display:flex;align-items:center;gap:14px;max-width:100%;box-sizing:border-box}.g-credit a{color:#fff;text-decoration:none;white-space:nowrap;padding:3px 0}.g-credit a:hover{text-decoration:underline}.g-credit a:first-child:not(:last-child){display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}.g-credit a:last-child{font-family:Roboto,Arial,sans-serif;flex:none}.g-credit img{width:20px;height:20px;border-radius:50%;flex:none}
 .article .aff{margin:20px 0}.article .aff .btn{color:#fff;text-decoration:none}.article .aff .aff-note{font-size:14px;color:var(--muted)}.article .aff .aff-link{display:block;width:fit-content;padding:4px 0}
+
+/* Fares under the title (/chiang-mai/plan/getting-around/): how to go, price, where to board. Facts, not buttons.
+   Phones show them before the photo, for people standing at the airport; the top of the photo still shows on opening. */
+.fares dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.fares dl>div{padding:12px 18px}.fares dl>div+div{border-left:1px solid var(--line)}
+.fares dt{font-size:15px;color:var(--muted)}.fares dd{margin:0;font-size:15px;line-height:1.45;text-wrap:pretty}.fares dd b{display:block;font-size:18px;font-weight:600;line-height:1.4;color:var(--accent-dd)}
+.band .fares>p{margin:6px 0 0;font-size:14px!important;color:var(--muted)}
+@media (min-width:761px){.fares{order:1}.fares-top>.hero-pic{height:clamp(300px,45vh,600px)}.grid-compact.four{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+.band .fares-top:has(>.hero-pic){padding-top:12px;gap:12px}.band .fares-top.pd h1{font-size:24px;line-height:1.35}.band .fares-top.pd p{font-size:16px!important;line-height:1.55!important}.band .fares-top .fares>p{font-size:14px!important}
+.fares-top>.hero-pic{order:0}
+.fares dl{grid-template-columns:repeat(2,minmax(0,1fr))}.fares dl>div{padding:9px 12px}.fares dl>div:nth-child(odd){border-left:0}.fares dl>div:nth-child(n+3){border-top:1px solid var(--line)}
+.fares dt,.fares dd{font-size:14px;line-height:1.4}.fares dd b{font-size:16px;line-height:1.35}
+}
