@@ -501,3 +501,6 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 .fares dl{grid-template-columns:repeat(2,minmax(0,1fr))}.fares dl>div{padding:9px 12px}.fares dl>div:nth-child(odd){border-left:0}.fares dl>div:nth-child(n+3){border-top:1px solid var(--line)}
 .fares dt,.fares dd{font-size:14px;line-height:1.4}.fares dd b{font-size:16px;line-height:1.35}
 }
+
+/* Day cards with hours (night markets guide) */
+.cards-note{margin:10px 0 0;font-size:14px}.article .hours{margin:0 0 10px;font-weight:500}
