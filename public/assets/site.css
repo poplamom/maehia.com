@@ -507,3 +507,8 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 
 /* Wish cards: every temple name is a link (temples guide) */
 .day-list.wishes dl{gap:0}.day-list.wishes dl div{align-items:center;min-height:36px}.wishes dt{padding:0}.wishes dd{display:flex;flex-wrap:wrap;gap:0 24px}.wishes dd a{display:inline-flex;align-items:center;min-height:36px;text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* Dish table: each restaurant on its own line, easy to tap (food guide) */
+.dishes td:first-child{white-space:normal;width:27%}.dishes td:last-child{width:41%}
+.eat{margin-top:-4px}.eat span{display:block}.eat a{display:inline-block;padding:4px 0;text-underline-offset:4px;text-decoration-thickness:1px}
+@media(max-width:760px){.dishes td:first-child,.dishes td:last-child{width:auto}.eat{margin-top:0}.stack td:has(.eat)::before{padding-top:4px}}
