@@ -504,3 +504,6 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 
 /* Day cards with hours (night markets guide) */
 .cards-note{margin:10px 0 0;font-size:14px}.article .hours{margin:0 0 10px;font-weight:500}
+
+/* Wish cards: every temple name is a link (temples guide) */
+.day-list.wishes dl{gap:0}.day-list.wishes dl div{align-items:center;min-height:36px}.wishes dt{padding:0}.wishes dd{display:flex;flex-wrap:wrap;gap:0 24px}.wishes dd a{display:inline-flex;align-items:center;min-height:36px;text-underline-offset:4px;text-decoration-thickness:1px}
