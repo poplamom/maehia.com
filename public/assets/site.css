@@ -512,3 +512,7 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 .dishes td:first-child{white-space:normal;width:27%}.dishes td:last-child{width:41%}
 .eat{margin-top:-4px}.eat span{display:block}.eat a{display:inline-block;padding:4px 0;text-underline-offset:4px;text-decoration-thickness:1px}
 @media(max-width:760px){.dishes td:first-child,.dishes td:last-child{width:auto}.eat{margin-top:0}.stack td:has(.eat)::before{padding-top:4px}}
+
+/* Four-column place table: first column may wrap (kids guide) */
+.places4 td:first-child{white-space:normal;width:20%}.places4 td:nth-child(2){width:24%}.places4 td:nth-child(3){width:26%}
+@media(max-width:760px){.places4 td:first-child,.places4 td:nth-child(n){width:auto}}
