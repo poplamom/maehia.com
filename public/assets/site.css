@@ -289,7 +289,8 @@ a.card:active{background:var(--tint)}
 .pick-list div>span{font-size:15px;color:var(--muted);line-height:1.45}.btn-small{flex:none;min-height:44px;padding:0 16px;font-size:15px}
 .day-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .day-list li{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:14px 18px 16px}.day-list li>a{display:flex;align-items:center;min-height:44px;font-size:19px;text-underline-offset:4px;text-decoration-thickness:1px}
-.day-list b{font-weight:500}.day-list dl{margin:0;display:grid;gap:6px}.day-list dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}.day-list dt{color:var(--muted);font-size:14px;padding-top:1px}.day-list dd{margin:0;font-size:15px}
+.day-list b{font-weight:500}.day-list dl{margin:0;display:grid;gap:6px}.day-list dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.day-list.wide-label dl div{grid-template-columns:126px minmax(0,1fr);gap:10px}.day-list dt{color:var(--muted);font-size:14px;padding-top:1px}.day-list dd{margin:0;font-size:15px}
 .guide-top .pick-list{margin-bottom:28px}
 .band~.narrow,.band~*>.narrow{max-width:1200px}.band~.narrow>*,.band~*>.narrow>*{max-width:760px}.slider{background:var(--accent-l)}
 .article h2[id]{scroll-margin-top:84px}
@@ -515,4 +516,6 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 
 /* Four-column place table: first column may wrap (kids guide) */
 .places4 td:first-child{white-space:normal;width:20%}.places4 td:nth-child(2){width:24%}.places4 td:nth-child(3){width:26%}
-@media(max-width:760px){.places4 td:first-child,.places4 td:nth-child(n){width:auto}}
+.places5 td:first-child{white-space:normal;width:16%}
+.places5 td:nth-child(n+2){width:21%}
+@media(max-width:760px){.places4 td:first-child,.places4 td:nth-child(n),.places5 td:first-child,.places5 td:nth-child(n+2){width:auto}}
