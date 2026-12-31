@@ -519,3 +519,6 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 .places5 td:first-child{white-space:normal;width:16%}
 .places5 td:nth-child(n+2){width:21%}
 @media(max-width:760px){.places4 td:first-child,.places4 td:nth-child(n),.places5 td:first-child,.places5 td:nth-child(n+2){width:auto}}
+/* Portrait photos side by side; phones swipe sideways (PAO Park) */
+.article .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:28px 0 8px}.article .trio figure{margin:0;aspect-ratio:2/3}.trio-cap{font-size:14px;margin:0 0 28px}
+@media(max-width:760px){.article .trio{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:58%;overflow-x:auto;scroll-snap-type:x proximity;margin:24px -24px 8px;padding:0 24px;scroll-padding:0 24px}.article .trio figure{scroll-snap-align:start}}
