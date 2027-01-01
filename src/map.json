@@ -155,40 +155,69 @@
    "th": {
     "name": "ศูนย์ประชุมและแสดงสินค้านานาชาติฯ",
     "text": "สถานที่จัดงานแสดงสินค้า คอนเสิร์ต และอีเวนต์ระดับนานาชาติ",
-    "img": "/img/convention-640.webp"
+    "img": "/img/art-convention-fair-640.webp",
+    "note": "ภาพประกอบ"
    },
    "en": {
     "name": "Chiang Mai International Exhibition and Convention Centre",
     "text": "Venue for trade fairs, concerts and international events",
-    "img": "/img/convention-640.webp"
+    "img": "/img/art-convention-fair-640.webp",
+    "note": "Illustration"
    },
    "zh": {
     "name": "清迈国际会展中心",
     "text": "举办展销会、演唱会和国际活动的场馆",
-    "img": "/img/convention-640.webp"
+    "img": "/img/art-convention-fair-640.webp",
+    "note": "插图"
    },
    "ja": {
     "name": "チェンマイ国際展示会議場",
     "text": "見本市・コンサート・国際イベントの会場",
-    "img": "/img/convention-640.webp"
+    "img": "/img/art-convention-fair-640.webp",
+    "note": "イラスト"
    },
    "ru": {
     "name": "Международный выставочный центр Чиангмая",
     "text": "Площадка для ярмарок, концертов и международных событий",
-    "img": "/img/convention-640.webp"
+    "img": "/img/art-convention-fair-640.webp",
+    "note": "Иллюстрация"
    }
   }
  },
  "center": "/royal-park-rajapruek/",
  "area": [
-  [18.772, 98.905],
-  [18.77, 98.935],
-  [18.762, 98.952],
-  [18.748, 98.958],
-  [18.728, 98.95],
-  [18.722, 98.93],
-  [18.728, 98.908],
-  [18.748, 98.9]
+  [
+   18.772,
+   98.905
+  ],
+  [
+   18.77,
+   98.935
+  ],
+  [
+   18.762,
+   98.952
+  ],
+  [
+   18.748,
+   98.958
+  ],
+  [
+   18.728,
+   98.95
+  ],
+  [
+   18.722,
+   98.93
+  ],
+  [
+   18.728,
+   98.908
+  ],
+  [
+   18.748,
+   98.9
+  ]
  ],
  "areaLabel": {
   "th": "ต.แม่เหียะ (ขอบเขตโดยประมาณ)",
@@ -199,7 +228,10 @@
  },
  "landmarks": [
   {
-   "ll": [18.7668, 98.9626],
+   "ll": [
+    18.7668,
+    98.9626
+   ],
    "name": {
     "th": "สนามบินนานาชาติเชียงใหม่",
     "en": "Chiang Mai International Airport",
@@ -231,7 +263,10 @@
    }
   },
   {
-   "ll": [18.7877, 98.9933],
+   "ll": [
+    18.7877,
+    98.9933
+   ],
    "name": {
     "th": "ประตูท่าแพ (คูเมือง)",
     "en": "Tha Phae Gate (Old City)",
@@ -263,7 +298,10 @@
    }
   },
   {
-   "ll": [18.799, 98.968],
+   "ll": [
+    18.799,
+    98.968
+   ],
    "name": {
     "th": "ถนนนิมมานเหมินท์",
     "en": "Nimmanhaemin Road",
@@ -295,7 +333,10 @@
    }
   },
   {
-   "ll": [18.8036, 99.0156],
+   "ll": [
+    18.8036,
+    99.0156
+   ],
    "name": {
     "th": "สถานีขนส่งอาเขต",
     "en": "Arcade Bus Terminal",
@@ -327,7 +368,10 @@
    }
   },
   {
-   "ll": [18.7853, 99.0167],
+   "ll": [
+    18.7853,
+    99.0167
+   ],
    "name": {
     "th": "สถานีรถไฟเชียงใหม่",
     "en": "Chiang Mai Railway Station",
