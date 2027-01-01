@@ -105,56 +105,123 @@
       if (t) t.scrollIntoView({ behavior: smooth });
     };
   });
-  // Search on home: covers every page that has a card on this page or on a section index page.
-  // The index pages are fetched on first use, so there is no separate search index to keep up to date.
-  var form = document.getElementById('searchform'), q = document.getElementById('q');
-  if (form && q) {
-    var HUBS = ['guides/', 'chiang-mai/places/', 'chiang-mai/food/', 'chiang-mai/festivals/', 'chiang-mai/day-trips/', 'chiang-mai/areas/', 'chiang-mai/itineraries/', 'chiang-mai/plan/'];
-    var items = {}, loading = null, box = document.createElement('div'), emptyEl = document.getElementById('empty');
-    box.className = 'results'; box.hidden = true; box.setAttribute('aria-live', 'polite');
-    form.parentNode.insertBefore(box, form.nextSibling);
-    var collect = function (doc) {
-      doc.querySelectorAll('a.card, a[data-card]').forEach(function (c) {
-        var href = c.getAttribute('href'), t = c.querySelector('.card-title') || c, d = c.querySelector('.card-text');
-        if (!t || !href || href.charAt(0) !== '/') return;
-        var it = items[href] || (items[href] = { href: href, title: t.textContent.trim(), text: d ? d.textContent.trim() : '', hay: '' });
-        it.hay += ' ' + c.textContent.toLowerCase();
-      });
-    };
-    collect(document);
-    var load = function () {
-      return loading || (loading = Promise.all(HUBS.map(function (h) {
-        return fetch(location.pathname + h).then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (html) { collect(new DOMParser().parseFromString(html, 'text/html')); }).catch(function () {});
-      })));
-    };
-    var render = function (done) {
-      var words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      box.textContent = '';
-      if (!words.length) { box.hidden = true; return; }
-      var hits = Object.keys(items).map(function (k) { return items[k]; }).filter(function (it) {
-        return words.every(function (w) { return it.hay.indexOf(w) > -1; });
-      });
-      // Pages with the words in the title come first.
-      var inTitle = function (it) { var t = it.title.toLowerCase(); return words.every(function (w) { return t.indexOf(w) > -1; }) ? 0 : 1; };
-      hits.sort(function (a, b) { return inTitle(a) - inTitle(b); });
-      if (!hits.length) {
-        if (done && emptyEl) { var p = document.createElement('p'); p.textContent = emptyEl.textContent; box.appendChild(p); }
-        box.hidden = !box.firstChild; return;
-      }
-      var ul = document.createElement('ul');
-      hits.slice(0, 12).forEach(function (it) {
-        var li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('small');
-        a.href = it.href; b.textContent = it.title; s.textContent = it.text; a.appendChild(b); a.appendChild(s); li.appendChild(a); ul.appendChild(li);
-      });
-      box.appendChild(ul); box.hidden = false;
-    };
-    var search = function () { render(false); return load().then(function () { render(true); }); };
-    q.onfocus = load;
-    q.oninput = search;
-    form.onsubmit = function (e) { e.preventDefault(); search().then(function () { var a = box.querySelector('a'); if (a) a.focus(); }); };
-    form.parentNode.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { box.hidden = true; q.focus(); } });
+  // Search: one engine for the box on the homepage and the button in every header.
+  // The list of pages (/assets/search-<lang>.json, built by scripts/search-list.mjs) is fetched when the visitor first opens or focuses search.
+  (function () {
+  var LANG = document.documentElement.lang.slice(0, 2), HOME = LANG === 'th' ? '/' : '/' + LANG + '/';
+  var W = {
+    th: { ph: 'ค้นหาที่เที่ยว ร้านอาหาร เทศกาล…', go: 'ค้นหา', close: 'ปิดการค้นหา', wait: 'กำลังค้นหา…', n: 'พบ {n} รายการ', more: 'แสดง {m} จาก {n} รายการ พิมพ์เพิ่มเพื่อให้ตรงขึ้น', none: 'ไม่พบ “{q}”', help: 'ลองพิมพ์ให้สั้นลง หรือเลือกดูตามหมวด', fail: 'โหลดรายการค้นหาไม่ได้ ลองอีกครั้ง หรือเลือกดูตามหมวด' },
+    en: { ph: 'Search places, food, festivals…', go: 'Search', close: 'Close search', wait: 'Searching…', n: 'Results: {n}', more: 'Showing {m} of {n}. Add a word to narrow it down.', none: 'No results for “{q}”', help: 'Try a shorter word, or browse:', fail: 'Search could not load. Try again, or browse:' },
+    zh: { ph: '搜索景点、美食、节庆…', go: '搜索', close: '关闭搜索', wait: '正在搜索…', n: '找到 {n} 条结果', more: '显示前 {m} 条，共 {n} 条。多输入几个字可缩小范围。', none: '没有找到“{q}”', help: '试试更短的词，或按类别浏览：', fail: '搜索加载失败。请重试，或按类别浏览：' },
+    ja: { ph: 'スポット・グルメ・祭りを検索…', go: '検索', close: '検索を閉じる', wait: '検索中…', n: '{n}件見つかりました', more: '{n}件中{m}件を表示。言葉を足すと絞り込めます。', none: '「{q}」は見つかりませんでした', help: '短い言葉で試すか、カテゴリから探せます。', fail: '検索を読み込めませんでした。もう一度試すか、カテゴリから探せます。' },
+    ru: { ph: 'Поиск мест, еды, праздников…', go: 'Найти', close: 'Закрыть поиск', wait: 'Ищем…', n: 'Найдено: {n}', more: 'Показано {m} из {n}. Добавьте слово, чтобы уточнить.', none: 'По запросу «{q}» ничего нет', help: 'Введите слово короче или выберите раздел:', fail: 'Поиск не загрузился. Попробуйте ещё раз или выберите раздел:' }
+  }[LANG];
+  var say = function (k, v) { return W[k].replace(/\{(\w)\}/g, function (_, x) { return v[x]; }); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var menu = function (path) { return document.querySelector('.links a[href="' + HOME + path + '"]'); };
+  // The small word before a result uses the menu's own labels.
+  var KIND = [['chiang-mai/food/restaurants/', 'chiang-mai/food/restaurants/'], ['chiang-mai/food/cafes/', 'chiang-mai/food/cafes/'], ['chiang-mai/stay/', 'chiang-mai/areas/'], ['chiang-mai/places/', 'chiang-mai/places/'], ['chiang-mai/festivals/', 'chiang-mai/festivals/'], ['chiang-mai/itineraries/', 'chiang-mai/itineraries/'], ['guides/', 'guides/']];
+  var kind = function (href) {
+    for (var i = 0; i < KIND.length; i++) if (href.indexOf(HOME + KIND[i][0]) === 0 && href !== HOME + KIND[i][0]) { var a = menu(KIND[i][1]); return a ? a.textContent : ''; }
+    return '';
+  };
+  var pages = null;
+  var getPages = function () {
+    return pages || (pages = fetch('/assets/search-' + LANG + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw r; return r.json(); }).catch(function (e) { pages = null; throw e; }));
+  };
+  // search matcher (test/search.test.mjs runs this part on its own)
+  // Matching and order for the site search. list = [[href,title,text,other words,chosen words],...]
+  function fold(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/['’\-–.,:()“”"・]/g, ''); }
+  function forms(w) { // one typed word -> what may stand for it
+    var f = [w];
+    if (/^[a-z]{4,}s$/.test(w)) f.push(w.slice(0, -1));
+    return f;
   }
+  function find(list, typed) {
+    var q = fold(typed).trim(); if (!q) return [];
+    var go = function (query) {
+      var words = query.split(/\s+/).filter(Boolean), whole = words.join(''), sw = forms(words.join(' ')).concat(words.length > 1 ? [whole] : []);
+      var has = function (text) { return words.every(function (w) { return forms(w).some(function (x) { return text.indexOf(x) > -1; }); }) || text.replace(/\s/g, '').indexOf(whole) > -1; };
+      return list.map(function (p, i) {
+        var t = fold(p[1]), h = fold(p[3]), k = fold(p[4]);
+        return { p: p, i: i, r: sw.some(function (x) { return t === x; }) ? 0 : q.length > 1 && (' ' + k).indexOf(' ' + q) > -1 ? 0.5 : sw.some(function (x) { return t.indexOf(x) === 0; }) ? 1 : has(t) ? 2 : has(h + ' ' + k) ? 3 : 9 };
+      }).filter(function (x) { return x.r < 9; }).sort(function (a, b) { return a.r - b.r || a.p[0].length - b.p[0].length; }).map(function (x) { return x.p; });
+    };
+    var hits = go(q);
+    // Thai, Chinese and Japanese are typed without spaces: split into words only when the whole phrase finds nothing.
+    if (!hits.length && window.Intl && Intl.Segmenter && /[\u0e00-\u0eff\u3040-\u9fff]/.test(q)) {
+      var parts = Array.from(new Intl.Segmenter(document.documentElement.lang, { granularity: 'word' }).segment(q)).filter(function (s) { return s.isWordLike; }).map(function (s) { return s.segment; });
+      if (parts.length > 1) hits = go(parts.join(' '));
+    }
+    return hits;
+  }
+  // end of search matcher
+  var bindSearch = function (form, input, box) {
+    var turn = 0;
+    var ways = function () {
+      var p = el('p', 'ways');
+      ['chiang-mai/places/', 'chiang-mai/food/restaurants/', 'chiang-mai/areas/', 'map/'].forEach(function (x) { var m = menu(x); if (!m) return; var a = el('a', '', m.textContent); a.href = m.getAttribute('href'); p.appendChild(a); });
+      return p;
+    };
+    var show = function (nodes) { box.textContent = ''; nodes.forEach(function (n) { box.appendChild(n); }); box.hidden = !nodes.length; };
+    var status = function (text) { var p = el('p', 'found', text); p.setAttribute('role', 'status'); return p; };
+    var search = function () {
+      var typed = input.value.trim(), me = ++turn;
+      if (!typed) { show([]); return Promise.resolve(); }
+      if (!box.querySelector('ul')) show([status(W.wait)]);
+      return getPages().then(function (list) {
+        if (me !== turn) return;
+        var hits = find(list, typed), first = hits.slice(0, 12);
+        if (!hits.length) return show([status(say('none', { q: typed })), el('p', 'help', W.help), ways()]);
+        var ul = el('ul');
+        first.forEach(function (p) {
+          var li = el('li'), a = el('a'), k = kind(p[0]);
+          a.href = p[0]; a.appendChild(el('b', '', p[1])); a.appendChild(el('small', '', (k ? k + ' · ' : '') + p[2])); li.appendChild(a); ul.appendChild(li);
+        });
+        show([status(say(hits.length > first.length ? 'more' : 'n', { n: hits.length, m: first.length })), ul]);
+      }, function () { if (me === turn) show([status(W.fail), ways()]); });
+    };
+    input.addEventListener('focus', function () { getPages().catch(function () {}); });
+    input.addEventListener('input', search);
+    form.addEventListener('submit', function (e) { e.preventDefault(); search().then(function () { var a = box.querySelector('a'); if (a) a.focus(); }); });
+    form.parentNode.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var all = Array.from(box.querySelectorAll('a')), i = all.indexOf(document.activeElement);
+      if (!all.length || (i < 0 && e.key === 'ArrowUp')) return;
+      e.preventDefault(); i += e.key === 'ArrowDown' ? 1 : -1;
+      (i < 0 ? input : all[Math.min(i, all.length - 1)]).focus();
+    });
+  };
+  var homeForm = document.getElementById('searchform'), homeQ = document.getElementById('q'), opener = document.querySelector('.find');
+  if (homeForm && homeQ) {
+    var homeBox = el('div', 'results'); homeBox.hidden = true; homeForm.parentNode.insertBefore(homeBox, homeForm.nextSibling);
+    bindSearch(homeForm, homeQ, homeBox);
+    homeForm.parentNode.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !homeBox.hidden) { homeBox.hidden = true; homeQ.focus(); } });
+  }
+  if (opener) {
+    var panel = null, hdr = opener.closest('.hdr');
+    var close = function (back) { if (!panel || panel.hidden) return; panel.hidden = true; opener.setAttribute('aria-expanded', 'false'); opener.setAttribute('aria-label', W.go); if (back) opener.focus({ preventScroll: true }); };
+    if (!homeQ) { opener.setAttribute('role', 'button'); opener.setAttribute('aria-expanded', 'false'); opener.setAttribute('aria-controls', 'finder'); }
+    opener.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (homeQ) { homeQ.focus(); return; }               // the homepage already has the big box
+      if (panel && !panel.hidden) return close(true);
+      if (!panel) {
+        panel = el('div', 'finder'); panel.id = 'finder';
+        var form = el('form', 'search'), input = el('input', 'input'), b = el('button', 'btn btn-fill', W.go), box = el('div', 'results');
+        form.setAttribute('role', 'search'); input.type = 'search'; input.placeholder = W.ph; input.setAttribute('aria-label', W.go); input.autocomplete = 'off'; b.type = 'submit'; box.hidden = true;
+        form.appendChild(input); form.appendChild(b); panel.appendChild(form); panel.appendChild(box); hdr.appendChild(panel);
+        bindSearch(form, input, box);
+        panel.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); close(true); } });
+        document.addEventListener('click', function (ev) { if (!hdr.contains(ev.target)) close(false); });
+        hdr.addEventListener('focusout', function (ev) { if (ev.relatedTarget && !hdr.contains(ev.relatedTarget)) close(false); });
+      }
+      panel.hidden = false; opener.setAttribute('aria-expanded', 'true'); opener.setAttribute('aria-label', W.close);
+      panel.querySelector('input').focus({ preventScroll: true });
+    });
+    opener.addEventListener('keydown', function (e) { if (e.key === ' ' && !homeQ) { e.preventDefault(); opener.click(); } else if (e.key === 'Escape') close(true); });
+  }
+  })();
   // Route tabs
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {

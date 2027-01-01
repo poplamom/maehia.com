@@ -523,3 +523,21 @@ h1,h2,h3{hyphenate-limit-chars:15 6 6}
 /* Portrait photos side by side; phones swipe sideways (PAO Park) */
 .article .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:28px 0 8px}.article .trio figure{margin:0;aspect-ratio:2/3}.trio-cap{font-size:14px;margin:0 0 28px}
 @media(max-width:760px){.article .trio{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:58%;overflow-x:auto;scroll-snap-type:x proximity;margin:24px -24px 8px;padding:0 24px;scroll-padding:0 24px}.article .trio figure{scroll-snap-align:start}}
+/* Search in the header (G17). Phones and tablets: at the right end of the pinned menu row, so it stays in reach while scrolling. */
+.find{flex:0 0 44px;height:44px;display:grid;place-items:center;border-radius:var(--r);color:var(--accent-d)}
+.find:hover{background:var(--accent-l)}
+.find svg{width:22px;height:22px}.find .x{display:none}.find[aria-expanded=true] .x{display:block}.find[aria-expanded=true] .o{display:none}
+.finder{position:absolute;top:100%;left:0;right:0;padding:12px 16px 16px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(31,42,34,.12)}
+/* the pinned box lies inside the scroll padding; without this the page jumps up while typing */
+html:has(.finder:not([hidden])){scroll-padding-top:0}
+.finder .search,.finder .results{max-width:640px;margin-left:auto;margin-right:auto}
+.finder .results{margin-top:10px}.finder .results ul{max-height:min(420px,40vh)}
+.results .found{padding:12px 18px 2px;font-size:14px}.results .help{padding:2px 18px 0;font-size:14px}
+.finder input::-webkit-search-cancel-button{display:none}
+.results .ways{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px}
+.results .ways a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--accent-d);border-radius:999px;color:var(--accent-d)}
+@media (max-width:1140px){
+.links{flex:1 1 0;width:auto;min-width:calc(100% - 52px);margin-right:0}
+.find{order:4;margin:1px -10px 1px 0}
+}
+@media (min-width:1141px){.links{margin-left:auto;margin-right:auto}}
