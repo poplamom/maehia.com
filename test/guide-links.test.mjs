@@ -9,8 +9,8 @@ test("every guide lists all other guides (run scripts/guide-links.mjs to fix)", 
   }
 });
 
-test("guide order comes from the index, links skip the current guide", () => {
-  const idx = '<a href="/en/guides/b/">B</a><a href="/en/guides/a/">A</a><a href="/en/guides/b/">again</a>';
+test("guide order comes from the cards on the index, links skip the current guide", () => {
+  const idx = '<a href="/en/guides/a/">text link above the cards</a><a class="card" href="/en/guides/b/">B</a><a class="card" href="/en/guides/a/">A</a><a class="card" href="/en/guides/b/">again</a>';
   assert.deepEqual(guideOrder(idx, "en"), ["b", "a"]);
   assert.equal(renderLinks("th", ["b", "a"], { a: "A", b: "B" }, "b"), '<a href="/guides/a/">A</a>');
 });

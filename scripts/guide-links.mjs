@@ -20,7 +20,8 @@ const BLOCK = /(<h2 class="is-[0-9a-f]+">[^<]*<\/h2><div class="is-6c82f20">)(.*
 
 export function guideOrder(indexHtml, lang) {
   const base = `${prefix(lang)}/guides/`;
-  const re = new RegExp(`href="${base.replace(/\//g, "\\/")}([a-z0-9-]+)\\/"`, "g");
+  // Cards only: the page also links to guides from its text above the cards.
+  const re = new RegExp(`<a class="card" href="${base.replace(/\//g, "\\/")}([a-z0-9-]+)\\/"`, "g");
   const seen = [];
   for (const m of indexHtml.matchAll(re)) if (!seen.includes(m[1])) seen.push(m[1]);
   return seen;
