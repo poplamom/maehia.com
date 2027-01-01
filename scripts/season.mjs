@@ -48,6 +48,8 @@ export function applySeason(html, block) {
 export function sortFestivals(html, date, datesOf) {
   const cards = html.match(/<a class="card" href="[^"]+".*?<\/a>/gs) || [];
   if (cards.length < 2) return html;
+  // A card without its own event dates (e.g. a festival section on a place page) keeps the hand-made order.
+  if (cards.some((c) => !datesOf(c.match(/href="([^"]+)"/)[1]).start)) return html;
   const key = (card) => {
     const { start = '9999', end = start } = datesOf(card.match(/href="([^"]+)"/)[1]);
     return `${end < date ? 1 : 0} ${start}`;
@@ -58,6 +60,7 @@ export function sortFestivals(html, date, datesOf) {
 }
 
 function eventDates(href, lang) {
+  href = href.split('#')[0];
   const file = new URL(`public/${lang}${lang === 'th' ? href : href.slice(lang.length + 1)}index.html`, root);
   const page = readFileSync(file, 'utf8');
   return { start: page.match(/"startDate":"([\d-]+)/)?.[1], end: page.match(/"endDate":"([\d-]+)/)?.[1] };

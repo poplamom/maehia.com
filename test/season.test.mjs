@@ -50,3 +50,10 @@ test('between seasons the homepage names the next event and links to it', () => 
   assert.match(out, /12–14 Feb 2027/);
   assert.equal(renderNext('<p>none</p>', 'en'), '');
 });
+
+test('festival lists keep their order when a card has no event dates', () => {
+  const card = (h) => `<a class="card" href="/${h}/">${h}</a>`;
+  const html = `${card('later')}${card('nodate')}${card('now')}`;
+  const dates = { '/later/': { start: '2027-04-13' }, '/nodate/': {}, '/now/': { start: '2027-01-08' } };
+  assert.equal(sortFestivals(html, '2027-01-01', (h) => dates[h]), html);
+});
