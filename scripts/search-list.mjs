@@ -12,13 +12,13 @@ export const listUrl = (lang) => new URL(`public/assets/search-${lang}.json`, ro
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ' };
 const decode = (s) => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => {
-  if (hex || dec) return String.fromCodePoint(hex ? parseInt(hex, 16) : Number(dec));
+  if (hex || dec) return String.fromCodePoint(hex ? Number.parseInt(hex, 16) : Number(dec));
   if (!(name in ENTITIES)) throw new Error(`unknown entity ${all}`);
   return ENTITIES[name];
 });
 // Inline tags inside a word (line-break helpers) vanish; every other tag separates words.
 export const plain = (s) => decode(s.replace(/<(svg|script)\b[\s\S]*?<\/\1>/g, '')
-  .replace(/<\/?(?:bdi|wbr|span|b|em|i|strong)\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  .replace(/<\/?(?:bdi|wbr|span|b|em|i|strong)\b[^<>]*>/g, '').replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 
 const home = (lang) => (lang === 'th' ? '/' : `/${lang}/`);
 const inner = (html, cls, tags) => html.match(new RegExp(`class="${cls}"[^>]*>([\\s\\S]*?)</(?:${tags})>`))?.[1];
@@ -36,7 +36,7 @@ export function buildLists(files, chosen) {
   const cards = {}, pages = {};
   for (const lang of LANGS) {
     cards[lang] = {}; pages[lang] = {};
-    for (const path of Object.keys(files[lang]).sort()) {
+    for (const path of Object.keys(files[lang]).sort((a, b) => (a < b ? -1 : 1))) {
       const html = files[lang][path];
       // The card on the page's nearest parent hub wins; a card elsewhere is only a fallback.
       for (const card of cardsOn(html)) {
