@@ -3,6 +3,7 @@
 // next event first on the five festival lists (events that are over go last).
 // Usage: node scripts/season.mjs [YYYY-MM-DD]   (default: today in Chiang Mai)
 // The first season whose from..until range holds the date is shown; none = one line with the next event.
+// A season shown with a drawing needs text.<lang>.note ("Illustration"), printed under the links.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -24,7 +25,7 @@ export function renderSeason(season, lang) {
     + `<div class="season-img"><img src="/img/${season.img}-640.webp" srcset="/img/${season.img}-640.webp 640w, /img/${season.img}-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(t.alt)}" loading="lazy" decoding="async"></div>`
     + `<div class="season-body"><span class="season-kicker">${esc(t.kicker)}</span><p class="season-date">${esc(t.date)}</p>`
     + `<h2 id="season-title">${esc(t.title)}</h2><p>${esc(t.body)}</p>`
-    + `<a class="btn season-btn" href="${pre}${season.href}">${esc(t.cta)}</a><div class="season-links">${links}</div></div></div></section>`;
+    + `<a class="btn season-btn" href="${pre}${season.href}">${esc(t.cta)}</a><div class="season-links">${links}</div>${t.note ? `<small>${esc(t.note)}</small>` : ''}</div></div></section>`;
 }
 
 const NEXT = { th: 'งานถัดไป', en: 'Next event', zh: '下一个节庆', ja: '次のイベント', ru: 'Ближайшее событие' };
