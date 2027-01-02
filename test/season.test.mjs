@@ -23,6 +23,15 @@ test('every season has all languages and links to pages that exist', () => {
   }
 });
 
+test('the winter fair gives way to the flower festival, and a drawing is labelled', () => {
+  assert.equal(pickSeason(seasons, '2027-01-02').id, 'winterfair');
+  assert.equal(pickSeason(seasons, '2027-01-22').id, 'winterfair');
+  assert.equal(pickSeason(seasons, '2027-01-23').id, 'flower');
+  for (const s of seasons.filter((x) => x.img.includes('art'))) for (const lang of LANGS) {
+    assert.ok(s.text[lang].note && renderSeason(s, lang).includes(`>${s.text[lang].note}<`), `${s.id} ${lang}`);
+  }
+});
+
 test('no season empties the band and keeps the markers', () => {
   const html = 'x<!--season-->old<!--/season-->y';
   assert.equal(applySeason(html, renderSeason(undefined, 'th')), 'x<!--season--><!--/season-->y');
